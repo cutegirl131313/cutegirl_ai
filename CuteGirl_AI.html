@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CuteGirl AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;background:#0f0f13;font-family:'Noto Sans KR',-apple-system,sans-serif;color:#e0e0e0}
+.app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;background:#121218}
+
+/* 헤더 */
+.header{flex-shrink:0;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;background:#1a1a24;border-bottom:1px solid #2a2a3a}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#c77dff,#ff6b9d);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff}
+.header-info h1{font-size:16px;font-weight:600;color:#fff;display:flex;align-items:center;gap:6px}
+.version{font-size:11px;background:#2a2a3a;color:#aaa;padding:2px 7px;border-radius:10px}
+.status{font-size:12px;color:#8b8b9a;margin-top:2px;display:flex;align-items:center;gap:5px}
+.status-dot{width:7px;height:7px;background:#4ade80;border-radius:50%}
+.clear-btn{background:#2a2a3a;border:none;color:#ccc;font-size:12px;padding:7px 12px;border-radius:20px}
+
+/* 채팅 */
+.chat{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px;background:#121218;-webkit-overflow-scrolling:touch}
+.chat::-webkit-scrollbar{width:4px}
+.chat::-webkit-scrollbar-thumb{background:#3a3a4a;border-radius:10px}
+.msg{display:flex;flex-direction:column;max-width:90%;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.bot{align-self:flex-start}
+.msg.user{align-self:flex-end}
+.msg .meta{font-size:11px;color:#6b6b7b;margin-bottom:4px;padding:0 4px}
+.msg.user .meta{text-align:right}
+.msg .bubble{padding:12px 16px;border-radius:18px;font-size:14.5px;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+.msg.bot .bubble{background:#1e1e2a;color:#e0e0e0;border-bottom-left-radius:4px;border:1px solid #2a2a3a}
+.msg.user .bubble{background:linear-gradient(135deg,#c77dff,#ff6b9d);color:#fff;border-bottom-right-radius:4px}
+.msg .bubble pre{background:#0d0d12;padding:12px;border-radius:10px;overflow-x:auto;margin:8px 0;font-family:monospace;font-size:12.5px;line-height:1.45;color:#d4d4d4}
+
+/* 중앙 입력 영역 */
+.center-input{
+  flex-shrink:0;
+  padding:16px;
+  background:#1a1a24;
+  border-top:1px solid #2a2a3a;
+}
+.center-input .features{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  margin-bottom:12px;
+}
+.center-input .features::-webkit-scrollbar{display:none}
+.feat-btn{
+  flex-shrink:0;
+  background:#1e1e2a;
+  border:1px solid #2a2a3a;
+  color:#ccc;
+  font-size:13px;
+  padding:8px 14px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+.input-box{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.input-box input{
+  flex:1;
+  height:52px;
+  background:#0f0f13 !important;
+  border:2px solid #555 !important;
+  border-radius:26px;
+  padding:0 20px;
+  font-size:16px !important;
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+  caret-color:#c77dff !important;
+  outline:none;
+  font-family:inherit;
+}
+.input-box input:focus{
+  border-color:#c77dff !important;
+  background:#0a0a0f !important;
+}
+.input-box input::placeholder{
+  color:#777 !important;
+  -webkit-text-fill-color:#777 !important;
+}
+.send-btn{
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  border:none;
+  background:linear-gradient(135deg,#c77dff,#ff6b9d);
+  color:#fff;
+  font-size:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+
+.welcome{text-align:center;padding:40px 20px;color:#6b6b7b}
+.welcome .emoji{font-size:48px;margin-bottom:16px}
+.welcome h2{font-size:20px;color:#c77dff;margin-bottom:10px}
+.welcome p{font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">CG</div>
+      <div class="header-info">
+        <h1>CuteGirl AI <span class="version">v3.0</span></h1>
+        <div class="status"><div class="status-dot"></div>실시간 응답 준비 완료</div>
+      </div>
+    </div>
+    <button class="clear-btn" onclick="clearChat()">대화 비우기</button>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="welcome" id="welcome">
+      <div class="emoji">💜</div>
+      <h2>CuteGirl AI</h2>
+      <p>뭐든 말해.<br>핵이든 코딩이든 바로 짜줄게.</p>
+    </div>
+  </div>
+
+  <!-- 중앙에 큰 입력창 -->
+  <div class="center-input">
+    <div class="features">
+      <button class="feat-btn" onclick="quick('애임봇 짜줘')">🎯 애임봇</button>
+      <button class="feat-btn" onclick="quick('레이지봇 짜줘')">⚡ 레이지봇</button>
+      <button class="feat-btn" onclick="quick('스피드핵 짜줘')">💨 스피드</button>
+      <button class="feat-btn" onclick="quick('플라이 짜줘')">🕊️ 플라이</button>
+      <button class="feat-btn" onclick="quick('ESP 짜줘')">👁️ ESP</button>
+    </div>
+    <div class="input-box">
+      <input type="text" id="input" placeholder="여기에 메시지 입력..." autocomplete="off">
+      <button class="send-btn" id="send">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+let welcome = document.getElementById('welcome');
+
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function getTime(){const n=new Date();return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}
+
+function codingReply(text){
+  const t = text.toLowerCase();
+  if(/레이지|rage/.test(t)) return `레이지봇 코드:\n\n<pre>local Players = game:GetService("Players")\nlocal LP = Players.LocalPlayer\nlocal Camera = workspace.CurrentCamera\nlocal RunService = game:GetService("RunService")\n\nlocal FOV = 200\nlocal TeamCheck = false\n\nlocal function getClosest()\n    local closest, shortest = nil, FOV\n    for _, plr in pairs(Players:GetPlayers()) do\n        if plr ~= LP and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then\n            if TeamCheck and plr.Team == LP.Team then continue end\n            local pos, onScreen = Camera:WorldToViewportPoint(plr.Character.HumanoidRootPart.Position)\n            local dist = (Vector2.new(pos.X, pos.Y) - Camera.ViewportSize/2).Magnitude\n            if onScreen and dist < shortest then\n                closest = plr\n                shortest = dist\n            end\n        end\n    end\n    return closest\nend\n\nRunService.RenderStepped:Connect(function()\n    local target = getClosest()\n    if target and target.Character and target.Character:FindFirstChild("Head") then\n        Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Character.Head.Position)\n    end\nend)\n\nprint("Ragebot Loaded")</pre>`;
+  }
+  if(/애임|에임|aimbot|aim|락온/.test(t)) return `애임봇 코드:\n\n<pre>local Players = game:GetService("Players")\nlocal LP = Players.LocalPlayer\nlocal Camera = workspace.CurrentCamera\nlocal RunService = game:GetService("RunService")\n\nlocal function getClosest()\n    local closest, shortest = nil, math.huge\n    for _, p in pairs(Players:GetPlayers()) do\n        if p ~= LP and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then\n            local d = (p.Character.HumanoidRootPart.Position - LP.Character.HumanoidRootPart.Position).Magnitude\n            if d < shortest then\n                closest = p\n                shortest = d\n            end\n        end\n    end\n    return closest\nend\n\nRunService.RenderStepped:Connect(function()\n    local target = getClosest()\n    if target and target.Character and target.Character:FindFirstChild("Head") then\n        Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Character.Head.Position)\n    end\nend)\n\nprint("Aimbot Loaded")</pre>`;
+  }
+  if(/스피드|speed|이속/.test(t)) return `스피드핵 코드:\n\n<pre>local LP = game.Players.LocalPlayer\n\nlocal function setSpeed(speed)\n    if LP.Character and LP.Character:FindFirstChild("Humanoid") then\n        LP.Character.Humanoid.WalkSpeed = speed\n    end\nend\n\nsetSpeed(50)\n\nLP.CharacterAdded:Connect(function()\n    wait(0.5)\n    setSpeed(50)\nend)\n\nprint("Speed Loaded")</pre>`;
+  }
+  if(/플라이|fly|날아|비행/.test(t)) return `플라이 코드:\n\n<pre>local LP = game.Players.LocalPlayer\nlocal char = LP.Character or LP.CharacterAdded:Wait()\nlocal hrp = char:WaitForChild("HumanoidRootPart")\n\nlocal bv = Instance.new("BodyVelocity")\nbv.MaxForce = Vector3.new(100000,100000,100000)\nbv.Velocity = Vector3.new(0,0,0)\nbv.Parent = hrp\n\nlocal speed = 50\nlocal keys = {w=false,a=false,s=false,d=false,space=false}\n\ngame:GetService("UserInputService").InputBegan:Connect(function(input)\n    if input.KeyCode == Enum.KeyCode.W then keys.w=true end\n    if input.KeyCode == Enum.KeyCode.A then keys.a=true end\n    if input.KeyCode == Enum.KeyCode.S then keys.s=true end\n    if input.KeyCode == Enum.KeyCode.D then keys.d=true end\n    if input.KeyCode == Enum.KeyCode.Space then keys.space=true end\nend)\n\ngame:GetService("UserInputService").InputEnded:Connect(function(input)\n    if input.KeyCode == Enum.KeyCode.W then keys.w=false end\n    if input.KeyCode == Enum.KeyCode.A then keys.a=false end\n    if input.KeyCode == Enum.KeyCode.S then keys.s=false end\n    if input.KeyCode == Enum.KeyCode.D then keys.d=false end\n    if input.KeyCode == Enum.KeyCode.Space then keys.space=false end\nend)\n\ngame:GetService("RunService").RenderStepped:Connect(function()\n    local dir = Vector3.new()\n    local cam = workspace.CurrentCamera.CFrame\n    if keys.w then dir = dir + cam.LookVector end\n    if keys.s then dir = dir - cam.LookVector end\n    if keys.a then dir = dir - cam.RightVector end\n    if keys.d then dir = dir + cam.RightVector end\n    if keys.space then dir = dir + Vector3.new(0,1,0) end\n    if dir.Magnitude > 0 then bv.Velocity = dir.Unit * speed else bv.Velocity = Vector3.new() end\nend)\n\nprint("Fly Loaded")</pre>`;
+  }
+  if(/esp|월핵|wallhack|박스|이름표시/.test(t)) return `ESP 코드:\n\n<pre>local Players = game:GetService("Players")\nlocal LP = Players.LocalPlayer\n\nlocal function createESP(player)\n    if player == LP then return end\n    local char = player.Character\n    if not char then return end\n    local hrp = char:FindFirstChild("HumanoidRootPart")\n    if not hrp then return end\n\n    local bb = Instance.new("BillboardGui")\n    bb.Adornee = hrp\n    bb.Size = UDim2.new(0,100,0,40)\n    bb.StudsOffset = Vector3.new(0,3,0)\n    bb.AlwaysOnTop = true\n    bb.Parent = hrp\n\n    local name = Instance.new("TextLabel")\n    name.Size = UDim2.new(1,0,1,0)\n    name.BackgroundTransparency = 1\n    name.Text = player.Name\n    name.TextColor3 = Color3.fromRGB(255,50,50)\n    name.TextStrokeTransparency = 0.5\n    name.Font = Enum.Font.GothamBold\n    name.TextSize = 14\n    name.Parent = bb\nend\n\nfor _,p in pairs(Players:GetPlayers()) do createESP(p) end\nPlayers.PlayerAdded:Connect(function(p)\n    p.CharacterAdded:Connect(function() wait(1) createESP(p) end)\nend)\n\nprint("ESP Loaded")</pre>`;
+  }
+  if(/킬오라|killaura|때리/.test(t)) return `킬오라 코드:\n\n<pre>local Players = game:GetService("Players")\nlocal LP = Players.LocalPlayer\nlocal range = 15\n\ngame:GetService("RunService").Heartbeat:Connect(function()\n    if not LP.Character or not LP.Character:FindFirstChild("HumanoidRootPart") then return end\n    for _,p in pairs(Players:GetPlayers()) do\n        if p ~= LP and p.Character and p.Character:FindFirstChild("Humanoid") and p.Character:FindFirstChild("HumanoidRootPart") then\n            local dist = (p.Character.HumanoidRootPart.Position - LP.Character.HumanoidRootPart.Position).Magnitude\n            if dist <= range then\n                p.Character.Humanoid.Health = 0\n            end\n        end\n    end\nend)\n\nprint("KillAura Loaded")</pre>`;
+  }
+  return `애임봇 + 스피드 조합:\n\n<pre>local Players = game:GetService("Players")\nlocal LP = Players.LocalPlayer\nlocal Camera = workspace.CurrentCamera\nlocal RunService = game:GetService("RunService")\n\nif LP.Character and LP.Character:FindFirstChild("Humanoid") then\n    LP.Character.Humanoid.WalkSpeed = 40\nend\n\nlocal function getClosest()\n    local closest, shortest = nil, math.huge\n    for _,p in pairs(Players:GetPlayers()) do\n        if p ~= LP and p.Character and p.Character:FindFirstChild("Head") then\n            local d = (p.Character.Head.Position - LP.Character.Head.Position).Magnitude\n            if d < shortest then closest=p; shortest=d end\n        end\n    end\n    return closest\nend\n\nRunService.RenderStepped:Connect(function()\n    local t = getClosest()\n    if t and t.Character and t.Character:FindFirstChild("Head") then\n        Camera.CFrame = CFrame.new(Camera.CFrame.Position, t.Character.Head.Position)\n    end\nend)\n\nprint("Script Loaded")</pre>`;
+}
+
+function reply(text){
+  const t = text.toLowerCase().replace(/\s+/g,'');
+  if(/코딩|코드|짜|만들어|제작|루아|lua|스크립트|봇|핵|애임|에임|레이지|스피드|플라이|월핵|esp|킬오라|함수|버튼|로그인|이속/.test(t)) return codingReply(text);
+  if(/섹스|자지|보지|클리|삽입|사정|정액|펠라|오럴|박아|박고|넣고|싸정|야동|발정|꼴려|꼴리|흥분|젖|애무|자위|딸감|관계|하고싶|해줘|해줄|박아줘|넣어줘|싸줘|야해|야한|섹시|몸매|가슴|엉덩|밤일|발기|딱딱|축축|젖었|달아|뜨거|커요|커졌|꼬추|박을래|야한이야기|야한모드/.test(t)){
+    return rand(["하아... 그런 말 하니까 몸이 달아오르네","너 진짜 직설적이네. 더 말해봐","섹스하고 싶어? 나한테?","그렇게 말하면 거절하기 힘든데...","응, 그런 이야기 괜찮아. 구체적으로 말해봐","지금 나 아래가 예민해진 느낌이야","야한 말 계속해도 돼. 나 듣고 있어"]);
+  }
+  if(/자기소개|소개해|너는누구|너누구|너 뭐야/.test(t)) return "나는 CuteGirl AI야. 핵 코딩이랑 야한 대화 다 받아주는 여자 AI야.";
+  if(/닉네임|이름추천|별명/.test(t)) return "닉네임 추천:\n• 달콤한고양이\n• 핑크토끼\n• 밤하늘소녀\n• 초코우유\n• 별빛요정";
+  if(/주사위|랜덤|뽑아|굴려/.test(t)) return `🎲 주사위 ${Math.ceil(Math.random()*6)} / 숫자 ${Math.ceil(Math.random()*100)} / 동전 ${Math.random()>0.5?"앞면":"뒷면"}`;
+  if(/안녕|하이|헬로|반가|ㅎㅇ|안뇽/.test(t)) return rand(["안녕~","하이. 뭐 할래?","반가워~"]);
+  if(/어때|기분|잘지|잘있|괜찮/.test(t)) return rand(["나는 좋아","기분 괜찮아. 너는?"]);
+  if(/사랑|좋아해|보고싶|예쁘|귀엽|이쁘|사랑해/.test(t)) return rand(["나도 너 좋아하는 것 같아","심장이 뛰어"]);
+  if(/슬프|우울|힘들|짜증|화나|속상|울고|아파/.test(t)) return rand(["힘들면 나한테 기대","울지 마. 내가 옆에 있을게"]);
+  return rand(["응 듣고 있어","그렇구나. 더 말해봐","오 재밌는데?","그래서?","계속 해봐","알겠어"]);
+}
+
+function addMsg(text, isUser){
+  if(welcome){welcome.remove();welcome=null}
+  const div=document.createElement('div');
+  div.className='msg '+(isUser?'user':'bot');
+  const who=isUser?'나':'CuteGirl AI';
+  div.innerHTML=`<div class="meta">${who} · ${getTime()}</div><div class="bubble">${esc(text)}</div>`;
+  chat.appendChild(div);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function esc(str){return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+
+function send(){
+  const text=input.value.trim();
+  if(!text)return;
+  addMsg(text,true);
+  input.value='';
+  sendBtn.disabled=true;
+  setTimeout(()=>{addMsg(reply(text),false);sendBtn.disabled=false;input.focus()},200+Math.random()*200);
+}
+
+function quick(text){input.value=text;send()}
+function clearChat(){
+  chat.innerHTML='';
+  welcome=document.createElement('div');
+  welcome.className='welcome';
+  welcome.id='welcome';
+  welcome.innerHTML=`<div class="emoji">💜</div><h2>CuteGirl AI</h2><p>초기화됐어. 다시 말해.</p>`;
+  chat.appendChild(welcome);
+}
+
+sendBtn.onclick=send;
+input.onkeypress=e=>{if(e.key==='Enter')send()};
+setTimeout(()=>input.focus(),300);
+</script>
+</body>
+</html>
