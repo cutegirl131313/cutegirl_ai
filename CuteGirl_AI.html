@@ -144,7 +144,9 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
     div.className = 'msg ' + (isUser ? 'user' : 'bot');
     const who = isUser ? '나' : 'CuteGirl AI';
     let content = esc(text);
-    if(imageData) content = '<img src="' + imageData + '">' + (text ? '<br>' + content : '');
+    if(imageData){
+      content = '<img src="' + imageData + '" style="max-width:100%;border-radius:12px;margin-bottom:8px;">' + (text ? '<br>' + content : '');
+    }
     div.innerHTML = '<div class="meta">' + who + ' · ' + getTime() + '</div><div class="bubble">' + content + '</div>';
     chat.appendChild(div);
     chat.scrollTop = chat.scrollHeight;
@@ -202,15 +204,19 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 
     const imgToSend = pendingImage;
     addMsg(text || (imgToSend ? '(사진)' : ''), true, imgToSend);
+    
     input.value = '';
     pendingImage = null;
     preview.style.display = 'none';
     previewImg.src = '';
+    fileInput.value = '';
 
     showTyping();
     try {
       let prompt = text;
-      if(imgToSend) prompt = (text ? text + '\n' : '') + '[사용자가 사진을 보냈습니다]';
+      if(imgToSend){
+        prompt = (text ? text + '\n' : '') + '[사용자가 사진을 보냈습니다. 사진에 대해 자연스럽게 반응해줘]';
+      }
       const reply = await callAI(prompt || '사진 보냈어');
       hideTyping();
       addMsg(reply, false);
@@ -234,37 +240,53 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
     messages = [{ role: "system", content: SYSTEM_PROMPT }];
   }
 
-  imgBtn.onclick = () => fileInput.click();
-  fileInput.onchange = (e) => {
+  // 사진 관련 안정화
+  imgBtn.addEventListener('click', function(){
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', function(e){
     const file = e.target.files[0];
     if(!file) return;
+    
+    if(!file.type.startsWith('image/')){
+      alert('이미지 파일만 올릴 수 있어');
+      return;
+    }
+
     const reader = new FileReader();
-    reader.onload = (ev) => {
+    reader.onload = function(ev){
       pendingImage = ev.target.result;
       previewImg.src = pendingImage;
       preview.style.display = 'block';
     };
+    reader.onerror = function(){
+      alert('사진 불러오기 실패');
+    };
     reader.readAsDataURL(file);
-    fileInput.value = '';
-  };
-  removeImg.onclick = () => {
+  });
+
+  removeImg.addEventListener('click', function(){
     pendingImage = null;
     preview.style.display = 'none';
     previewImg.src = '';
-  };
+    fileInput.value = '';
+  });
 
   sendBtn.addEventListener('click', send);
-  input.addEventListener('keydown', e => { if(e.key === 'Enter') send(); });
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter') send();
+  });
   clearBtn.addEventListener('click', clearChat);
 
-  document.querySelectorAll('.feat-btn').forEach(btn => {
+  document.querySelectorAll('.feat-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
       input.value = this.getAttribute('data-msg');
       send();
     });
   });
 
-  setTimeout(() => input.focus(), 400);
+  setTimeout(function(){ input.focus(); }, 400);
 })();
 </script>
 </body>
