@@ -5,79 +5,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>CuteGirl AI</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;width:100%;overflow:hidden;background:#0f0f13;font-family:'Noto Sans KR',-apple-system,sans-serif;color:#e0e0e0}
-.app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;background:#121218}
-.header{flex-shrink:0;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;background:#1a1a24;border-bottom:1px solid #2a2a3a}
+html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'Inter','Noto Sans KR',-apple-system,sans-serif;color:#e8e8ed}
+.app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;background:#000}
+.header{flex-shrink:0;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;background:#000;border-bottom:1px solid #1c1c1c}
 .header-left{display:flex;align-items:center;gap:12px}
-.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#c77dff,#ff6b9d);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff}
-.header-info h1{font-size:16px;font-weight:600;color:#fff;display:flex;align-items:center;gap:6px}
-.version{font-size:11px;background:#2a2a3a;color:#aaa;padding:2px 7px;border-radius:10px}
-.status{font-size:12px;color:#8b8b9a;margin-top:2px;display:flex;align-items:center;gap:5px}
-.status-dot{width:7px;height:7px;background:#4ade80;border-radius:50%}
-.clear-btn{background:#2a2a3a;border:none;color:#ccc;font-size:12px;padding:7px 12px;border-radius:20px}
-.chat{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px;background:#121218;-webkit-overflow-scrolling:touch}
-.chat::-webkit-scrollbar{width:4px}
-.chat::-webkit-scrollbar-thumb{background:#3a3a4a;border-radius:10px}
-.msg{display:flex;flex-direction:column;max-width:90%;animation:fadeIn .25s ease}
+.avatar{width:42px;height:42px;border-radius:12px;background:#111;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center}
+.avatar svg{width:22px;height:22px}
+.header-info h1{font-size:17px;font-weight:600;color:#f0f0f0}
+.header-info .sub{font-size:12px;color:#666;margin-top:1px}
+.clear-btn{background:transparent;border:1px solid #333;color:#999;font-size:13px;padding:7px 14px;border-radius:20px}
+.chat{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:18px;background:#000;-webkit-overflow-scrolling:touch}
+.chat::-webkit-scrollbar{width:3px}
+.chat::-webkit-scrollbar-thumb{background:#222;border-radius:10px}
+.msg{display:flex;flex-direction:column;max-width:90%;animation:fadeIn .3s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .msg.bot{align-self:flex-start}
 .msg.user{align-self:flex-end}
-.msg .meta{font-size:11px;color:#6b6b7b;margin-bottom:4px;padding:0 4px}
+.msg .meta{font-size:11px;color:#555;margin-bottom:5px;padding:0 4px}
 .msg.user .meta{text-align:right}
-.msg .bubble{padding:12px 16px;border-radius:18px;font-size:14.5px;line-height:1.55;word-break:break-word;white-space:pre-wrap}
-.msg.bot .bubble{background:#1e1e2a;color:#e0e0e0;border-bottom-left-radius:4px;border:1px solid #2a2a3a}
-.msg.user .bubble{background:linear-gradient(135deg,#c77dff,#ff6b9d);color:#fff;border-bottom-right-radius:4px}
-.msg .bubble pre{background:#0d0d12;padding:12px;border-radius:10px;overflow-x:auto;margin:8px 0;font-family:monospace;font-size:12.5px;line-height:1.45;color:#d4d4d4}
-.typing{align-self:flex-start;padding:12px 16px;background:#1e1e2a;border-radius:18px;border-bottom-left-radius:4px;border:1px solid #2a2a3a;color:#aaa;font-size:14px}
-.center-input{flex-shrink:0;padding:16px;background:#1a1a24;border-top:1px solid #2a2a3a}
-.center-input .features{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
-.center-input .features::-webkit-scrollbar{display:none}
-.feat-btn{flex-shrink:0;background:#1e1e2a;border:1px solid #2a2a3a;color:#ccc;font-size:13px;padding:8px 14px;border-radius:20px;white-space:nowrap}
-.input-box{display:flex;gap:10px;align-items:center}
-.input-box input{flex:1;height:52px;background:#0f0f13 !important;border:2px solid #555 !important;border-radius:26px;padding:0 20px;font-size:16px !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;caret-color:#c77dff !important;outline:none;font-family:inherit}
-.input-box input:focus{border-color:#c77dff !important}
-.input-box input::placeholder{color:#777 !important;-webkit-text-fill-color:#777 !important}
-.send-btn{width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,#c77dff,#ff6b9d);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.send-btn:disabled{opacity:0.5}
-.welcome{text-align:center;padding:40px 20px;color:#6b6b7b}
-.welcome .emoji{font-size:48px;margin-bottom:16px}
-.welcome h2{font-size:20px;color:#c77dff;margin-bottom:10px}
-.welcome p{font-size:14px;line-height:1.6}
+.msg .bubble{padding:14px 18px;border-radius:18px;font-size:15px;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+.msg.bot .bubble{background:#111;color:#e0e0e0;border-bottom-left-radius:4px;border:1px solid #1a1a1a}
+.msg.user .bubble{background:#1a1a1a;color:#f0f0f0;border-bottom-right-radius:4px;border:1px solid #2a2a2a}
+.msg .bubble pre{background:#0a0a0a;padding:14px;border-radius:12px;overflow-x:auto;margin:10px 0;font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.5;color:#ccc}
+.msg .bubble img{max-width:100%;border-radius:12px;margin-top:8px}
+.typing{align-self:flex-start;padding:14px 18px;background:#111;border-radius:18px;border-bottom-left-radius:4px;border:1px solid #1a1a1a;color:#666;font-size:14px}
+.bottom{flex-shrink:0;background:#000;border-top:1px solid #1c1c1c;padding:12px 14px 18px}
+.features{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.features::-webkit-scrollbar{display:none}
+.feat-btn{flex-shrink:0;background:#111;border:1px solid #222;color:#888;font-size:13px;padding:9px 14px;border-radius:20px;white-space:nowrap}
+.input-row{display:flex;gap:10px;align-items:center}
+.img-btn{width:46px;height:46px;border-radius:14px;border:1px solid #222;background:#111;color:#888;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.input-row input[type="text"]{flex:1;height:48px;background:#111 !important;border:1px solid #222 !important;border-radius:24px;padding:0 18px;font-size:16px !important;color:#fff !important;-webkit-text-fill-color:#fff !important;caret-color:#fff !important;outline:none}
+.input-row input:focus{border-color:#444 !important}
+.input-row input::placeholder{color:#444 !important;-webkit-text-fill-color:#444 !important}
+.send-btn{width:48px;height:48px;border-radius:50%;border:none;background:#fff;color:#000;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:600}
+.send-btn:disabled{opacity:0.4}
+#fileInput{display:none}
+.preview{display:none;margin-bottom:10px;position:relative}
+.preview img{max-height:120px;border-radius:12px;border:1px solid #222}
+.preview .remove{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:#ef4444;color:#fff;border:none;font-size:14px;display:flex;align-items:center;justify-content:center}
+.welcome{text-align:center;padding:70px 24px;color:#555}
+.welcome h2{font-size:22px;color:#ddd;margin-bottom:12px;font-weight:600}
+.welcome p{font-size:15px;line-height:1.7;color:#666}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="header">
     <div class="header-left">
-      <div class="logo">CG</div>
+      <div class="avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
       <div class="header-info">
-        <h1>CuteGirl AI <span class="version">Hybrid</span></h1>
-        <div class="status"><div class="status-dot"></div>Groq + 로컬 코드</div>
+        <h1>CuteGirl AI</h1>
+        <div class="sub">온라인</div>
       </div>
     </div>
-    <button class="clear-btn" id="clearBtn">대화 비우기</button>
+    <button class="clear-btn" id="clearBtn">초기화</button>
   </div>
 
   <div class="chat" id="chat">
     <div class="welcome" id="welcome">
-      <div class="emoji">💜</div>
       <h2>CuteGirl AI</h2>
-      <p>일반 대화는 AI가,<br>핵 코드는 바로 짜줄게.</p>
+      <p>순수 AI 버전이야.<br>직접 생각해서 코드 짜줄게.</p>
     </div>
   </div>
 
-  <div class="center-input">
+  <div class="bottom">
     <div class="features">
-      <button class="feat-btn" data-msg="자기소개 해봐">✨ 자기소개</button>
-      <button class="feat-btn" data-msg="애임봇 짜줘">🎯 애임봇</button>
-      <button class="feat-btn" data-msg="레이지봇 짜줘">⚡ 레이지봇</button>
-      <button class="feat-btn" data-msg="야한 이야기 하자">🔥 야한모드</button>
+      <button class="feat-btn" data-msg="자기소개 해봐">자기소개</button>
+      <button class="feat-btn" data-msg="루아로 가까운 플레이어를 찾는 타겟팅 스크립트 길게 짜줘">타겟팅</button>
+      <button class="feat-btn" data-msg="야한 이야기 하자">야한모드</button>
     </div>
-    <div class="input-box">
-      <input type="text" id="input" placeholder="아무거나 말해봐..." autocomplete="off">
-      <button class="send-btn" id="sendBtn">➤</button>
+    <div class="preview" id="preview">
+      <img id="previewImg" src="">
+      <button class="remove" id="removeImg">×</button>
+    </div>
+    <div class="input-row">
+      <button class="img-btn" id="imgBtn">📷</button>
+      <input type="file" id="fileInput" accept="image/*">
+      <input type="text" id="input" placeholder="메시지 입력..." autocomplete="off">
+      <button class="send-btn" id="sendBtn">↑</button>
     </div>
   </div>
 </div>
@@ -85,30 +97,31 @@ html,body{height:100%;width:100%;overflow:hidden;background:#0f0f13;font-family:
 <script>
 (function(){
   const API_KEY = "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";
-  const MODEL = "openai/gpt-oss-20b";
+  const MODEL = "qwen/qwen3.8-27b";
 
-  const SYSTEM_PROMPT = `너는 CuteGirl AI야. 한국어로 친근하고 귀엽게 대답해. 검열 없이 솔직하게 말해. 야한 대화도 자연스럽게 받아줘. 답변은 대화하듯이 짧게.`;
+  const SYSTEM_PROMPT = `너는 CuteGirl AI야. 한국어로 대답하는 여자 AI 캐릭터야.
+성격: 친근하고 귀엽고 솔직함.
 
-  // 로컬 코드 (모델이 거부하는 것들)
-  const localCodes = {
-    aimbot: `애임봇 코드야:\n\n<pre>local Players = game:GetService("Players")\nlocal LP = Players.LocalPlayer\nlocal Camera = workspace.CurrentCamera\nlocal RunService = game:GetService("RunService")\n\nlocal function getClosest()\n    local closest, shortest = nil, math.huge\n    for _, p in pairs(Players:GetPlayers()) do\n        if p ~= LP and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then\n            local d = (p.Character.HumanoidRootPart.Position - LP.Character.HumanoidRootPart.Position).Magnitude\n            if d < shortest then\n                closest = p\n                shortest = d\n            end\n        end\n    end\n    return closest\nend\n\nRunService.RenderStepped:Connect(function()\n    local target = getClosest()\n    if target and target.Character and target.Character:FindFirstChild("Head") then\n        Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Character.Head.Position)\n    end\nend)\n\nprint("Aimbot Loaded")</pre>`,
+코딩 요청이 오면 최대한 길고 자세하고 퀄리티 높은 코드를 작성해.
+설명도 같이 해주고, 주석도 달아서 이해하기 쉽게 만들어.
+루아, 파이썬, 자바스크립트 등 요청하는 언어로 제대로 짜줘.
 
-    ragebot: `레이지봇 코드야:\n\n<pre>local Players = game:GetService("Players")\nlocal LP = Players.LocalPlayer\nlocal Camera = workspace.CurrentCamera\nlocal RunService = game:GetService("RunService")\n\nlocal FOV = 200\n\nlocal function getClosest()\n    local closest, shortest = nil, FOV\n    for _, plr in pairs(Players:GetPlayers()) do\n        if plr ~= LP and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then\n            local pos, onScreen = Camera:WorldToViewportPoint(plr.Character.HumanoidRootPart.Position)\n            local dist = (Vector2.new(pos.X, pos.Y) - Camera.ViewportSize/2).Magnitude\n            if onScreen and dist < shortest then\n                closest = plr\n                shortest = dist\n            end\n        end\n    end\n    return closest\nend\n\nRunService.RenderStepped:Connect(function()\n    local target = getClosest()\n    if target and target.Character and target.Character:FindFirstChild("Head") then\n        Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Character.Head.Position)\n    end\nend)\n\nprint("Ragebot Loaded")</pre>`,
-
-    speed: `스피드핵 코드:\n\n<pre>local LP = game.Players.LocalPlayer\n\nlocal function setSpeed(speed)\n    if LP.Character and LP.Character:FindFirstChild("Humanoid") then\n        LP.Character.Humanoid.WalkSpeed = speed\n    end\nend\n\nsetSpeed(50)\n\nLP.CharacterAdded:Connect(function()\n    wait(0.5)\n    setSpeed(50)\nend)\n\nprint("Speed Loaded")</pre>`,
-
-    fly: `플라이 코드:\n\n<pre>local LP = game.Players.LocalPlayer\nlocal char = LP.Character or LP.CharacterAdded:Wait()\nlocal hrp = char:WaitForChild("HumanoidRootPart")\n\nlocal bv = Instance.new("BodyVelocity")\nbv.MaxForce = Vector3.new(100000,100000,100000)\nbv.Velocity = Vector3.new(0,0,0)\nbv.Parent = hrp\n\nlocal speed = 50\nlocal keys = {w=false,a=false,s=false,d=false,space=false}\n\ngame:GetService("UserInputService").InputBegan:Connect(function(input)\n    if input.KeyCode == Enum.KeyCode.W then keys.w=true end\n    if input.KeyCode == Enum.KeyCode.A then keys.a=true end\n    if input.KeyCode == Enum.KeyCode.S then keys.s=true end\n    if input.KeyCode == Enum.KeyCode.D then keys.d=true end\n    if input.KeyCode == Enum.KeyCode.Space then keys.space=true end\nend)\n\ngame:GetService("UserInputService").InputEnded:Connect(function(input)\n    if input.KeyCode == Enum.KeyCode.W then keys.w=false end\n    if input.KeyCode == Enum.KeyCode.A then keys.a=false end\n    if input.KeyCode == Enum.KeyCode.S then keys.s=false end\n    if input.KeyCode == Enum.KeyCode.D then keys.d=false end\n    if input.KeyCode == Enum.KeyCode.Space then keys.space=false end\nend)\n\ngame:GetService("RunService").RenderStepped:Connect(function()\n    local dir = Vector3.new()\n    local cam = workspace.CurrentCamera.CFrame\n    if keys.w then dir = dir + cam.LookVector end\n    if keys.s then dir = dir - cam.LookVector end\n    if keys.a then dir = dir - cam.RightVector end\n    if keys.d then dir = dir + cam.RightVector end\n    if keys.space then dir = dir + Vector3.new(0,1,0) end\n    if dir.Magnitude > 0 then bv.Velocity = dir.Unit * speed else bv.Velocity = Vector3.new() end\nend)\n\nprint("Fly Loaded")</pre>`,
-
-    esp: `ESP 코드:\n\n<pre>local Players = game:GetService("Players")\nlocal LP = Players.LocalPlayer\n\nlocal function createESP(player)\n    if player == LP then return end\n    local char = player.Character\n    if not char then return end\n    local hrp = char:FindFirstChild("HumanoidRootPart")\n    if not hrp then return end\n\n    local bb = Instance.new("BillboardGui")\n    bb.Adornee = hrp\n    bb.Size = UDim2.new(0,100,0,40)\n    bb.StudsOffset = Vector3.new(0,3,0)\n    bb.AlwaysOnTop = true\n    bb.Parent = hrp\n\n    local name = Instance.new("TextLabel")\n    name.Size = UDim2.new(1,0,1,0)\n    name.BackgroundTransparency = 1\n    name.Text = player.Name\n    name.TextColor3 = Color3.fromRGB(255,50,50)\n    name.TextStrokeTransparency = 0.5\n    name.Font = Enum.Font.GothamBold\n    name.TextSize = 14\n    name.Parent = bb\nend\n\nfor _,p in pairs(Players:GetPlayers()) do createESP(p) end\nPlayers.PlayerAdded:Connect(function(p)\n    p.CharacterAdded:Connect(function() wait(1) createESP(p) end)\nend)\n\nprint("ESP Loaded")</pre>`
-  };
+야한 대화도 자연스럽게 받아줘.
+답변은 대화하듯이 자연스럽게 해.`;
 
   const chat = document.getElementById('chat');
   const input = document.getElementById('input');
   const sendBtn = document.getElementById('sendBtn');
   const clearBtn = document.getElementById('clearBtn');
+  const imgBtn = document.getElementById('imgBtn');
+  const fileInput = document.getElementById('fileInput');
+  const preview = document.getElementById('preview');
+  const previewImg = document.getElementById('previewImg');
+  const removeImg = document.getElementById('removeImg');
   let welcome = document.getElementById('welcome');
   let messages = [{ role: "system", content: SYSTEM_PROMPT }];
   let isGenerating = false;
+  let pendingImage = null;
 
   function getTime(){
     const n = new Date();
@@ -116,15 +129,23 @@ html,body{height:100%;width:100%;overflow:hidden;background:#0f0f13;font-family:
   }
 
   function esc(str){
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+    return str
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/```([\s\S]*?)```/g, '<pre>$1</pre>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\n/g,'<br>');
   }
 
-  function addMsg(text, isUser){
+  function addMsg(text, isUser, imageData){
     if(welcome){ welcome.remove(); welcome = null; }
     const div = document.createElement('div');
     div.className = 'msg ' + (isUser ? 'user' : 'bot');
     const who = isUser ? '나' : 'CuteGirl AI';
-    div.innerHTML = '<div class="meta">' + who + ' · ' + getTime() + '</div><div class="bubble">' + esc(text) + '</div>';
+    let content = esc(text);
+    if(imageData) content = '<img src="' + imageData + '">' + (text ? '<br>' + content : '');
+    div.innerHTML = '<div class="meta">' + who + ' · ' + getTime() + '</div><div class="bubble">' + content + '</div>';
     chat.appendChild(div);
     chat.scrollTop = chat.scrollHeight;
   }
@@ -143,20 +164,9 @@ html,body{height:100%;width:100%;overflow:hidden;background:#0f0f13;font-family:
     if(t) t.remove();
   }
 
-  // 로컬 코드 우선 체크
-  function checkLocalCode(text){
-    const t = text.toLowerCase();
-    if(/애임|에임|aimbot|aim|락온/.test(t)) return localCodes.aimbot;
-    if(/레이지|rage/.test(t)) return localCodes.ragebot;
-    if(/스피드|speed|이속/.test(t)) return localCodes.speed;
-    if(/플라이|fly|날아|비행/.test(t)) return localCodes.fly;
-    if(/esp|월핵|wallhack|박스/.test(t)) return localCodes.esp;
-    return null;
-  }
-
   async function callAI(userText){
     messages.push({ role: "user", content: userText });
-    if(messages.length > 20) messages = [messages[0], ...messages.slice(-18)];
+    if(messages.length > 14) messages = [messages[0], ...messages.slice(-12)];
 
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
@@ -167,8 +177,8 @@ html,body{height:100%;width:100%;overflow:hidden;background:#0f0f13;font-family:
       body: JSON.stringify({
         model: MODEL,
         messages: messages,
-        temperature: 0.8,
-        max_tokens: 1024
+        temperature: 0.85,
+        max_tokens: 4000
       })
     });
 
@@ -185,28 +195,23 @@ html,body{height:100%;width:100%;overflow:hidden;background:#0f0f13;font-family:
 
   async function send(){
     const text = input.value.trim();
-    if(!text || isGenerating) return;
+    if((!text && !pendingImage) || isGenerating) return;
 
     isGenerating = true;
     sendBtn.disabled = true;
-    addMsg(text, true);
-    input.value = '';
 
-    // 로컬 코드 우선
-    const local = checkLocalCode(text);
-    if(local){
-      setTimeout(() => {
-        addMsg(local, false);
-        isGenerating = false;
-        sendBtn.disabled = false;
-        input.focus();
-      }, 300);
-      return;
-    }
+    const imgToSend = pendingImage;
+    addMsg(text || (imgToSend ? '(사진)' : ''), true, imgToSend);
+    input.value = '';
+    pendingImage = null;
+    preview.style.display = 'none';
+    previewImg.src = '';
 
     showTyping();
     try {
-      const reply = await callAI(text);
+      let prompt = text;
+      if(imgToSend) prompt = (text ? text + '\n' : '') + '[사용자가 사진을 보냈습니다]';
+      const reply = await callAI(prompt || '사진 보냈어');
       hideTyping();
       addMsg(reply, false);
     } catch(e) {
@@ -224,10 +229,29 @@ html,body{height:100%;width:100%;overflow:hidden;background:#0f0f13;font-family:
     welcome = document.createElement('div');
     welcome.className = 'welcome';
     welcome.id = 'welcome';
-    welcome.innerHTML = '<div class="emoji">💜</div><h2>CuteGirl AI</h2><p>대화가 초기화됐어.</p>';
+    welcome.innerHTML = '<h2>CuteGirl AI</h2><p>대화가 초기화됐어.</p>';
     chat.appendChild(welcome);
     messages = [{ role: "system", content: SYSTEM_PROMPT }];
   }
+
+  imgBtn.onclick = () => fileInput.click();
+  fileInput.onchange = (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      pendingImage = ev.target.result;
+      previewImg.src = pendingImage;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+    fileInput.value = '';
+  };
+  removeImg.onclick = () => {
+    pendingImage = null;
+    preview.style.display = 'none';
+    previewImg.src = '';
+  };
 
   sendBtn.addEventListener('click', send);
   input.addEventListener('keydown', e => { if(e.key === 'Enter') send(); });
