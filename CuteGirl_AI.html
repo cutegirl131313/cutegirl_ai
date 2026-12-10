@@ -11,39 +11,35 @@
 html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'Inter','Noto Sans KR',-apple-system,sans-serif;color:#e8e8ed}
 .app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;background:#000;position:relative}
 
-/* Auth Modal */
-.auth-screen{position:absolute;inset:0;background:rgba(0,0,0,0.85);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.auth-screen{position:absolute;inset:0;background:rgba(0,0,0,0.92);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
 .auth-screen.show{display:flex}
-.auth-logo{width:72px;height:72px;border-radius:20px;background:#111;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
-.auth-logo svg{width:36px;height:36px}
-.auth-title{font-size:24px;font-weight:600;color:#fff;margin-bottom:6px}
-.auth-sub{font-size:14px;color:#666;margin-bottom:32px;text-align:center;line-height:1.5}
+.auth-logo{width:64px;height:64px;border-radius:18px;background:#111;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.auth-logo svg{width:32px;height:32px}
+.auth-title{font-size:22px;font-weight:600;color:#fff;margin-bottom:6px}
+.auth-sub{font-size:14px;color:#666;margin-bottom:28px;text-align:center;line-height:1.5}
 .auth-box{width:100%;max-width:340px}
-.auth-tabs{display:flex;gap:8px;margin-bottom:20px}
-.auth-tab{flex:1;padding:10px;border-radius:12px;border:1px solid #222;background:#111;color:#888;font-size:14px;font-weight:500;text-align:center;cursor:pointer}
-.auth-tab.active{background:#1a1a1a;color:#fff;border-color:#333}
-.auth-input{width:100%;height:48px;background:#111;border:1px solid #222;border-radius:12px;padding:0 16px;font-size:15px;color:#fff;margin-bottom:12px;outline:none;font-family:inherit}
-.auth-input:focus{border-color:#444}
-.auth-btn{width:100%;height:48px;border:none;border-radius:12px;background:#fff;color:#000;font-size:15px;font-weight:600;margin-top:8px;cursor:pointer}
-.auth-btn:active{opacity:0.85}
-.auth-error{color:#f87171;font-size:13px;margin-top:10px;text-align:center;min-height:20px}
-.auth-guest{margin-top:20px;font-size:13px;color:#666;text-decoration:underline;cursor:pointer}
+.auth-error{color:#f87171;font-size:13px;margin-top:12px;text-align:center;min-height:18px}
 .auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:#444;font-size:12px}
 .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:#222}
 .google-btn{width:100%;height:48px;border:1px solid #333;border-radius:12px;background:#111;color:#eee;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-family:inherit}
 .google-btn:active{background:#1a1a1a}
 .google-btn svg{width:18px;height:18px}
+.guest-btn{width:100%;height:44px;border:1px solid #222;border-radius:12px;background:transparent;color:#888;font-size:14px;margin-top:10px;cursor:pointer;font-family:inherit}
+.guest-btn:active{background:#111}
+.auth-close{margin-top:16px;font-size:13px;color:#555;text-align:center;cursor:pointer}
 
-/* Header */
-.header{flex-shrink:0;padding:12px 12px;display:flex;align-items:center;justify-content:space-between;background:#000;border-bottom:1px solid #1c1c1c;gap:8px}
-.header-left{display:flex;align-items:center;gap:12px}
-.avatar{width:36px;height:36px;border-radius:12px;background:#111;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center}
-.avatar svg{width:22px;height:22px}
+.header{flex-shrink:0;padding:12px;display:flex;align-items:center;justify-content:space-between;background:#000;border-bottom:1px solid #1c1c1c;gap:8px}
+.header-left{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:36px;height:36px;border-radius:10px;background:#111;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.avatar svg{width:18px;height:18px}
 .header-info h1{font-size:15px;font-weight:600;color:#f0f0f0}
-.header-info .sub{font-size:12px;color:#666;margin-top:1px}
+.header-info .sub{font-size:11px;color:#666;margin-top:1px}
 .header-right{display:flex;align-items:center;gap:4px;flex-shrink:0;white-space:nowrap}
-.user-chip{font-size:12px;color:#aaa;background:#111;border:1px solid #222;padding:6px 10px;border-radius:20px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-chip{font-size:11px;color:#aaa;background:#111;border:1px solid #222;padding:5px 8px;border-radius:14px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .clear-btn{background:transparent;border:1px solid #333;color:#999;font-size:12px;padding:5px 10px;border-radius:16px;white-space:nowrap}
+
+.lock-banner{display:none;padding:10px 14px;background:#1a1000;border-bottom:1px solid #3a2a00;color:#fbbf24;font-size:13px;text-align:center}
+.lock-banner.show{display:block}
 
 .chat{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:18px;background:#000;-webkit-overflow-scrolling:touch}
 .chat::-webkit-scrollbar{width:3px}
@@ -67,8 +63,6 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 .file-name{flex:1;font-size:14px;font-weight:500;color:#e5e5e5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .file-actions{display:flex;gap:4px;flex-shrink:0}
 .file-action-btn{width:34px;height:34px;border-radius:50%;background:transparent;border:none;color:#aaa;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.file-action-btn:active{background:#2a2a2a}
-.file-action-btn svg{width:18px;height:18px}
 .file-content{display:none;margin-top:10px;background:#0d0d0d;border-radius:12px;padding:12px;max-height:280px;overflow-y:auto;font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.5;color:#ccc;white-space:pre-wrap;word-break:break-all}
 .file-content.open{display:block}
 
@@ -94,38 +88,23 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 </style>
 </head>
 <body>
-<!-- Auth -->
-<div class="auth-screen" id="authScreen">
+<div class="auth-screen show" id="authScreen">
   <div class="auth-logo">
     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
     </svg>
   </div>
   <div class="auth-title">CuteGirl AI</div>
-  <div class="auth-sub">코딩을 잘해.<br>로그인하고 시작해봐.</div>
+  <div class="auth-sub">로그인 또는 게스트 이용을<br>선택해 주세요.</div>
   <div class="auth-box">
     <button class="google-btn" id="googleBtn">
       <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
       Google로 계속하기
     </button>
+    <div id="googleBtnHost" style="width:100%;display:flex;justify-content:center;margin-top:8px"></div>
     <div class="auth-divider">또는</div>
-    <div class="auth-tabs">
-      <div class="auth-tab active" data-tab="login">로그인</div>
-      <div class="auth-tab" data-tab="signup">회원가입</div>
-    </div>
-    <div id="loginForm">
-      <input class="auth-input" id="loginId" type="text" placeholder="아이디" autocomplete="username">
-      <input class="auth-input" id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password">
-      <button class="auth-btn" id="loginBtn">로그인</button>
-    </div>
-    <div id="signupForm" style="display:none">
-      <input class="auth-input" id="signupId" type="text" placeholder="아이디 (3자 이상)" autocomplete="username">
-      <input class="auth-input" id="signupPw" type="password" placeholder="비밀번호 (4자 이상)" autocomplete="new-password">
-      <input class="auth-input" id="signupPw2" type="password" placeholder="비밀번호 확인" autocomplete="new-password">
-      <button class="auth-btn" id="signupBtn">회원가입</button>
-    </div>
+    <button class="guest-btn" id="guestBtn">게스트로 이용하기</button>
     <div class="auth-error" id="authError"></div>
-    <div class="auth-guest" id="guestBtn">닫기</div>
   </div>
 </div>
 
@@ -144,12 +123,11 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
     </div>
     <div class="header-right">
       <div class="user-chip" id="userChip" style="display:none"></div>
-      <button class="clear-btn" id="loginHeaderBtn" style="border:none;color:#aaa;padding:5px 8px;font-size:12px">로그인</button>
-      <button class="clear-btn" id="signupHeaderBtn" style="border:none;color:#aaa;padding:5px 8px;font-size:12px">회원가입</button>
       <button class="clear-btn" id="clearBtn">초기화</button>
       <button class="clear-btn" id="logoutBtn" style="display:none">로그아웃</button>
     </div>
   </div>
+  <div class="lock-banner" id="lockBanner">로그인 또는 게스트 이용을 선택해 주세요.</div>
 
   <div class="chat" id="chat">
     <div class="welcome" id="welcome">
@@ -180,8 +158,6 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 <script>
 (function(){
   const API_KEY = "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";
-  // 구글 로그인: 아래 Client ID를 본인 것으로 교체하세요
-  // https://console.cloud.google.com/apis/credentials 에서 웹 클라이언트 ID 발급
   const GOOGLE_CLIENT_ID = "435262491232-5pboglvgkr1h0ia5496v5cv5q7no3phl.apps.googleusercontent.com";
   const MODEL = "qwen/qwen3.8-27b";
   const SYSTEM_PROMPT = `너는 CuteGirl AI야. 한국어로 대답하는 여자 AI야.
@@ -191,115 +167,89 @@ CuteGirl AI야. 코딩을 잘해.
 사진을 받으면 실제로 보고 이해해서 대답해. 문제집/시험문제면 풀어서 알려줘.
 "사진이 안 보인다" 같은 말은 절대 하지 마.`;
 
-  // Auth
   const authScreen = document.getElementById('authScreen');
-  const mainApp = document.getElementById('mainApp');
   const authError = document.getElementById('authError');
   const userChip = document.getElementById('userChip');
+  const lockBanner = document.getElementById('lockBanner');
+  const logoutBtn = document.getElementById('logoutBtn');
 
-  function getUsers(){
-    try { return JSON.parse(localStorage.getItem('cg_users') || '{}'); } catch(e){ return {}; }
-  }
-  function saveUsers(u){ localStorage.setItem('cg_users', JSON.stringify(u)); }
   function getSession(){ return localStorage.getItem('cg_session'); }
   function setSession(id){ localStorage.setItem('cg_session', id); }
   function clearSession(){ localStorage.removeItem('cg_session'); }
+  function isAuthed(){ return !!getSession(); }
 
-  function showApp(name){
-    authScreen.classList.remove('show');
-    updateHeaderAuth();
+  function chatKey(){
+    const s = getSession();
+    return s ? ('cg_chat_' + s) : null;
   }
 
-  function updateHeaderAuth(){
+  function saveChatHistory(){
+    const key = chatKey();
+    if(!key || getSession() === 'guest') return;
+    try {
+      const data = messages.filter(m => m.role !== 'system');
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch(e){}
+  }
+
+  function loadChatHistory(){
+    const key = chatKey();
+    if(!key || getSession() === 'guest') return;
+    try {
+      const raw = localStorage.getItem(key);
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      if(!Array.isArray(data) || !data.length) return;
+      messages = [{ role: 'system', content: SYSTEM_PROMPT }, ...data];
+      // restore UI
+      const welcomeEl = document.getElementById('welcome');
+      if(welcomeEl) welcomeEl.remove();
+      welcome = null;
+      data.forEach(m => {
+        if(m.role === 'user'){
+          const t = typeof m.content === 'string' ? m.content : (m.content[0] && m.content[0].text) || '';
+          addMsg(t, true);
+        } else if(m.role === 'assistant'){
+          addMsg(m.content, false);
+        }
+      });
+    } catch(e){}
+  }
+
+  function updateAuthUI(){
     const session = getSession();
-    const loginBtn = document.getElementById('loginHeaderBtn');
-    const signupBtn = document.getElementById('signupHeaderBtn');
-    const logoutBtn = document.getElementById('logoutBtn');
-    const chip = document.getElementById('userChip');
-    if(session && session !== 'guest'){
-      chip.style.display = 'block';
-      chip.textContent = session;
-      loginBtn.style.display = 'none';
-      signupBtn.style.display = 'none';
+    if(session){
+      authScreen.classList.remove('show');
+      lockBanner.classList.remove('show');
       logoutBtn.style.display = 'inline-block';
+      if(session !== 'guest'){
+        userChip.style.display = 'block';
+        userChip.textContent = session;
+      } else {
+        userChip.style.display = 'none';
+      }
     } else {
-      chip.style.display = 'none';
-      loginBtn.style.display = 'inline-block';
-      signupBtn.style.display = 'inline-block';
+      authScreen.classList.add('show');
+      lockBanner.classList.add('show');
       logoutBtn.style.display = 'none';
+      userChip.style.display = 'none';
     }
   }
-  updateHeaderAuth();
 
-  document.getElementById('loginHeaderBtn').addEventListener('click', function(){
-    authScreen.classList.add('show');
-    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
-    document.querySelector('.auth-tab[data-tab="login"]').classList.add('active');
-    document.getElementById('loginForm').style.display = 'block';
-    document.getElementById('signupForm').style.display = 'none';
-    authError.textContent = '';
-  });
-  document.getElementById('signupHeaderBtn').addEventListener('click', function(){
-    authScreen.classList.add('show');
-    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
-    document.querySelector('.auth-tab[data-tab="signup"]').classList.add('active');
-    document.getElementById('loginForm').style.display = 'none';
-    document.getElementById('signupForm').style.display = 'block';
-    authError.textContent = '';
-  });
+  function decodeJwt(token){
+    const b64 = token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    const json = decodeURIComponent(atob(b64).split('').map(c => '%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    return JSON.parse(json);
+  }
 
-  document.querySelectorAll('.auth-tab').forEach(tab => {
-    tab.addEventListener('click', function(){
-      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
-      this.classList.add('active');
-      const isLogin = this.dataset.tab === 'login';
-      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
-      document.getElementById('signupForm').style.display = isLogin ? 'none' : 'block';
-      authError.textContent = '';
-    });
-  });
-
-  document.getElementById('loginBtn').addEventListener('click', function(){
-    const id = document.getElementById('loginId').value.trim();
-    const pw = document.getElementById('loginPw').value;
-    const users = getUsers();
-    if(!id || !pw){ authError.textContent = '아이디와 비밀번호를 입력해'; return; }
-    if(!users[id] || users[id] !== pw){ authError.textContent = '아이디 또는 비밀번호가 틀렸어'; return; }
-    setSession(id);
-    showApp(id);
-  });
-
-  document.getElementById('signupBtn').addEventListener('click', function(){
-    const id = document.getElementById('signupId').value.trim();
-    const pw = document.getElementById('signupPw').value;
-    const pw2 = document.getElementById('signupPw2').value;
-    if(id.length < 3){ authError.textContent = '아이디는 3자 이상'; return; }
-    if(pw.length < 4){ authError.textContent = '비밀번호는 4자 이상'; return; }
-    if(pw !== pw2){ authError.textContent = '비밀번호가 일치하지 않아'; return; }
-    const users = getUsers();
-    if(users[id]){ authError.textContent = '이미 있는 아이디야'; return; }
-    users[id] = pw;
-    saveUsers(users);
-    setSession(id);
-    showApp(id);
-  });
-
-  document.getElementById('guestBtn').addEventListener('click', function(){
-    setSession('guest');
-    authScreen.classList.remove('show');
-    updateHeaderAuth();
-  });
-
-  // Google Login
   function handleGoogleCredential(response){
     try {
-      const payload = JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-      const email = payload.email || 'google_user';
-      const name = payload.name || email.split('@')[0];
-      const users = getUsers();
-      if(!users[email]){ users[email] = 'google:' + (payload.sub || ''); saveUsers(users); }
+      const payload = decodeJwt(response.credential);
+      const name = payload.name || payload.email || 'Google User';
       setSession(name);
-      showApp(name);
+      updateAuthUI();
+      messages = [{ role: 'system', content: SYSTEM_PROMPT }];
+      loadChatHistory();
       authError.textContent = '';
     } catch(e){
       authError.textContent = '구글 로그인 처리 실패';
@@ -311,51 +261,40 @@ CuteGirl AI야. 코딩을 잘해.
     google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
       callback: handleGoogleCredential,
-      auto_select: false,
-      cancel_on_tap_outside: true
+      auto_select: false
     });
     return true;
   }
 
   document.getElementById('googleBtn').addEventListener('click', function(){
-    if(!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.indexOf('YOUR_GOOGLE') === 0){
-      authError.textContent = 'Google Client ID가 없어';
-      return;
-    }
     if(!initGoogle()){
-      authError.textContent = 'Google 로딩 중... 2초 후 다시 눌러봐';
+      authError.textContent = 'Google 로딩 중... 잠시 후 다시 눌러봐';
       return;
     }
-    // 모바일에서 prompt 대신 버튼 렌더 방식 시도
-    const parent = document.getElementById('googleBtn').parentNode;
-    let host = document.getElementById('googleBtnHost');
-    if(!host){
-      host = document.createElement('div');
-      host.id = 'googleBtnHost';
-      host.style.cssText = 'width:100%;display:flex;justify-content:center;margin-top:8px';
-      parent.insertBefore(host, document.getElementById('googleBtn').nextSibling);
-    }
+    const host = document.getElementById('googleBtnHost');
     host.innerHTML = '';
     google.accounts.id.renderButton(host, {
-      type: 'standard',
-      theme: 'outline',
-      size: 'large',
-      width: 320,
-      text: 'continue_with',
-      shape: 'rectangular'
+      type: 'standard', theme: 'outline', size: 'large', width: 320, text: 'continue_with'
     });
-    // 한 번 더 One Tap 시도
     try { google.accounts.id.prompt(); } catch(e){}
     authError.textContent = '아래 Google 버튼을 눌러줘';
   });
-  // close modal when clicking backdrop
-  authScreen.addEventListener('click', function(e){
-    if(e.target === authScreen) authScreen.classList.remove('show');
+
+  document.getElementById('guestBtn').addEventListener('click', function(){
+    setSession('guest');
+    updateAuthUI();
+    messages = [{ role: 'system', content: SYSTEM_PROMPT }];
   });
 
   document.getElementById('logoutBtn').addEventListener('click', function(){
     clearSession();
-    updateHeaderAuth();
+    chat.innerHTML = '';
+    welcome = document.createElement('div');
+    welcome.className = 'welcome'; welcome.id = 'welcome';
+    welcome.innerHTML = '<h2>CuteGirl AI</h2><p>CuteGirl AI야.<br>코딩을 잘해.</p>';
+    chat.appendChild(welcome);
+    messages = [{ role: 'system', content: SYSTEM_PROMPT }];
+    updateAuthUI();
   });
 
   // Chat
@@ -373,13 +312,16 @@ CuteGirl AI야. 코딩을 잘해.
   let isGenerating = false;
   let pendingImage = null;
 
+  updateAuthUI();
+  if(isAuthed() && getSession() !== 'guest') loadChatHistory();
+
   function getTime(){
     const n = new Date();
     return n.getHours().toString().padStart(2,'0') + ':' + n.getMinutes().toString().padStart(2,'0');
   }
 
   function esc(str){
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
       .replace(/```([\s\S]*?)```/g, '<pre>$1</pre>')
       .replace(/`([^`]+)`/g, '<code>$1</code>')
       .replace(/\n/g,'<br>');
@@ -409,7 +351,6 @@ CuteGirl AI야. 코딩을 잘해.
     div.innerHTML = '<div class="meta">'+who+' · '+getTime()+'</div><div class="'+bubbleClass+'">'+content+'</div>';
     chat.appendChild(div);
     chat.scrollTop = chat.scrollHeight;
-
     if(fileData){
       const card = div.querySelector('.file-card');
       const contentEl = div.querySelector('.file-content');
@@ -463,10 +404,14 @@ CuteGirl AI야. 코딩을 잘해.
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + API_KEY },
       body: JSON.stringify({ model: MODEL, messages: apiMessages, temperature: 0.7, max_tokens: 4000 })
     });
-    if(!res.ok){ const err = await res.text(); throw new Error("API 오류: " + res.status); }
+    if(!res.ok){
+      const err = await res.text();
+      throw new Error("API 오류: " + res.status + (err ? " / " + err.slice(0,120) : ""));
+    }
     const data = await res.json();
     const reply = data.choices[0].message.content;
     messages.push({ role: "assistant", content: reply });
+    saveChatHistory();
     return reply;
   }
 
@@ -486,6 +431,11 @@ CuteGirl AI야. 코딩을 잘해.
   }
 
   async function send(){
+    if(!isAuthed()){
+      authScreen.classList.add('show');
+      lockBanner.classList.add('show');
+      return;
+    }
     const text = input.value.trim();
     if((!text && !pendingImage) || isGenerating) return;
     isGenerating = true; sendBtn.disabled = true;
@@ -503,8 +453,7 @@ CuteGirl AI야. 코딩을 잘해.
       else addMsg(reply, false);
     } catch(e) {
       hideTyping();
-      if(/파일|txt|텍스트/.test((text||'').toLowerCase())) addMsg('', false, null, makeFile('CuteGirl AI\n코딩을 잘해.\n\n요청: '+text, text));
-      else addMsg('오류가 났어... ' + (e.message||''), false);
+      addMsg('오류가 났어... ' + (e.message||''), false);
     }
     isGenerating = false; sendBtn.disabled = false; input.focus();
   }
@@ -516,9 +465,10 @@ CuteGirl AI야. 코딩을 잘해.
     welcome.innerHTML = '<h2>CuteGirl AI</h2><p>CuteGirl AI야.<br>코딩을 잘해.</p>';
     chat.appendChild(welcome);
     messages = [{ role: "system", content: SYSTEM_PROMPT }];
+    saveChatHistory();
   });
 
-  imgBtn.addEventListener('click', () => fileInput.click());
+  imgBtn.addEventListener('click', () => { if(!isAuthed()){ authScreen.classList.add('show'); return; } fileInput.click(); });
   fileInput.addEventListener('change', function(e){
     const file = e.target.files[0];
     if(!file || !file.type.startsWith('image/')) return;
@@ -531,7 +481,10 @@ CuteGirl AI야. 코딩을 잘해.
   sendBtn.addEventListener('click', send);
   input.addEventListener('keydown', e => { if(e.key === 'Enter') send(); });
   document.querySelectorAll('.feat-btn').forEach(btn => {
-    btn.addEventListener('click', function(){ input.value = this.getAttribute('data-msg'); send(); });
+    btn.addEventListener('click', function(){
+      if(!isAuthed()){ authScreen.classList.add('show'); return; }
+      input.value = this.getAttribute('data-msg'); send();
+    });
   });
 })();
 </script>
