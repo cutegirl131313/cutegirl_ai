@@ -85,6 +85,25 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 .welcome{text-align:center;padding:70px 24px;color:#555}
 .welcome h2{font-size:22px;color:#ddd;margin-bottom:12px;font-weight:600}
 .welcome p{font-size:15px;line-height:1.7;color:#666}
+
+/* History sidebar */
+.hist-btn{width:36px;height:36px;border-radius:10px;background:#111;border:1px solid #2a2a2a;color:#ccc;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.hist-btn svg{width:18px;height:18px}
+.sidebar{position:absolute;top:0;left:0;bottom:0;width:280px;max-width:85%;background:#0a0a0a;border-right:1px solid #222;z-index:90;transform:translateX(-100%);transition:transform .25s ease;display:flex;flex-direction:column}
+.sidebar.open{transform:translateX(0)}
+.sidebar-head{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1a1a1a}
+.sidebar-head h3{font-size:15px;font-weight:600;color:#eee}
+.sidebar-close{background:transparent;border:none;color:#888;font-size:20px;cursor:pointer;line-height:1}
+.sidebar-list{flex:1;overflow-y:auto;padding:10px}
+.hist-item{padding:12px 12px;border-radius:12px;cursor:pointer;margin-bottom:6px;border:1px solid transparent}
+.hist-item:active,.hist-item:hover{background:#141414;border-color:#222}
+.hist-item .t{font-size:13px;color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-item .d{font-size:11px;color:#555;margin-top:4px}
+.hist-empty{padding:24px 12px;text-align:center;color:#555;font-size:13px}
+.sidebar-new{margin:12px;padding:12px;border-radius:12px;border:1px dashed #333;background:transparent;color:#aaa;font-size:13px;cursor:pointer;font-family:inherit}
+.sidebar-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:85;display:none}
+.sidebar-backdrop.show{display:block}
+
 </style>
 </head>
 <body>
@@ -109,8 +128,25 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 </div>
 
 <div class="app" id="mainApp">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <h3>대화</h3>
+      <button class="sidebar-close" id="sidebarClose">×</button>
+    </div>
+    <button class="sidebar-new" id="newChatBtn">+ 새 대화</button>
+    <div class="sidebar-list" id="histList">
+      <div class="hist-empty">저장된 대화가 없어</div>
+    </div>
+  </div>
+
   <div class="header">
     <div class="header-left">
+      <button class="hist-btn" id="histBtn" title="대화 기록">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
       <div class="avatar">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
@@ -178,42 +214,115 @@ CuteGirl AI야. 코딩을 잘해.
   function clearSession(){ localStorage.removeItem('cg_session'); }
   function isAuthed(){ return !!getSession(); }
 
-  function chatKey(){
+  function userKey(){
     const s = getSession();
-    return s ? ('cg_chat_' + s) : null;
+    if(!s || s === 'guest') return null;
+    return s;
+  }
+
+  function getAllChats(){
+    const uk = userKey();
+    if(!uk) return [];
+    try { return JSON.parse(localStorage.getItem('cg_chats_' + uk) || '[]'); } catch(e){ return []; }
+  }
+  function setAllChats(list){
+    const uk = userKey();
+    if(!uk) return;
+    localStorage.setItem('cg_chats_' + uk, JSON.stringify(list));
+  }
+
+  let currentChatId = null;
+
+  function newChatId(){ return 'c_' + Date.now(); }
+
+  function titleFromMessages(msgs){
+    for(let i=0;i<msgs.length;i++){
+      if(msgs[i].role === 'user'){
+        const t = typeof msgs[i].content === 'string' ? msgs[i].content : (msgs[i].content[0] && msgs[i].content[0].text) || '';
+        return (t || '새 대화').slice(0, 40);
+      }
+    }
+    return '새 대화';
   }
 
   function saveChatHistory(){
-    const key = chatKey();
-    if(!key || getSession() === 'guest') return;
-    try {
-      const data = messages.filter(m => m.role !== 'system');
-      localStorage.setItem(key, JSON.stringify(data));
-    } catch(e){}
+    const uk = userKey();
+    if(!uk) return;
+    const data = messages.filter(m => m.role !== 'system');
+    if(!data.length) return;
+    if(!currentChatId) currentChatId = newChatId();
+    const list = getAllChats();
+    const idx = list.findIndex(c => c.id === currentChatId);
+    const item = {
+      id: currentChatId,
+      title: titleFromMessages(data),
+      updated: Date.now(),
+      messages: data
+    };
+    if(idx >= 0) list[idx] = item;
+    else list.unshift(item);
+    list.sort((a,b) => b.updated - a.updated);
+    setAllChats(list.slice(0, 50));
+    renderHistList();
   }
 
-  function loadChatHistory(){
-    const key = chatKey();
-    if(!key || getSession() === 'guest') return;
-    try {
-      const raw = localStorage.getItem(key);
-      if(!raw) return;
-      const data = JSON.parse(raw);
-      if(!Array.isArray(data) || !data.length) return;
-      messages = [{ role: 'system', content: SYSTEM_PROMPT }, ...data];
-      // restore UI
-      const welcomeEl = document.getElementById('welcome');
-      if(welcomeEl) welcomeEl.remove();
-      welcome = null;
-      data.forEach(m => {
-        if(m.role === 'user'){
-          const t = typeof m.content === 'string' ? m.content : (m.content[0] && m.content[0].text) || '';
-          addMsg(t, true);
-        } else if(m.role === 'assistant'){
-          addMsg(m.content, false);
-        }
-      });
-    } catch(e){}
+  function loadChatById(id){
+    const list = getAllChats();
+    const item = list.find(c => c.id === id);
+    if(!item) return;
+    currentChatId = id;
+    messages = [{ role: 'system', content: SYSTEM_PROMPT }, ...item.messages];
+    chat.innerHTML = '';
+    welcome = null;
+    item.messages.forEach(m => {
+      if(m.role === 'user'){
+        const t = typeof m.content === 'string' ? m.content : (m.content[0] && m.content[0].text) || '';
+        addMsg(t, true);
+      } else if(m.role === 'assistant'){
+        addMsg(m.content, false);
+      }
+    });
+    closeSidebar();
+  }
+
+  function startNewChat(){
+    currentChatId = null;
+    messages = [{ role: 'system', content: SYSTEM_PROMPT }];
+    chat.innerHTML = '';
+    welcome = document.createElement('div');
+    welcome.className = 'welcome'; welcome.id = 'welcome';
+    welcome.innerHTML = '<h2>CuteGirl AI</h2><p>CuteGirl AI야.<br>코딩을 잘해.</p>';
+    chat.appendChild(welcome);
+    closeSidebar();
+  }
+
+  function renderHistList(){
+    const listEl = document.getElementById('histList');
+    if(!listEl) return;
+    const list = getAllChats();
+    if(!list.length){
+      listEl.innerHTML = '<div class="hist-empty">저장된 대화가 없어</div>';
+      return;
+    }
+    listEl.innerHTML = list.map(c => {
+      const d = new Date(c.updated);
+      const ds = d.getMonth()+1 + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      return '<div class="hist-item" data-id="'+c.id+'"><div class="t">'+esc(c.title)+'</div><div class="d">'+ds+'</div></div>';
+    }).join('');
+    listEl.querySelectorAll('.hist-item').forEach(el => {
+      el.addEventListener('click', function(){ loadChatById(this.getAttribute('data-id')); });
+    });
+  }
+
+  function openSidebar(){
+    if(!userKey()){ authScreen.classList.add('show'); return; }
+    renderHistList();
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebarBackdrop').classList.add('show');
+  }
+  function closeSidebar(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarBackdrop').classList.remove('show');
   }
 
   function updateAuthUI(){
@@ -249,7 +358,8 @@ CuteGirl AI야. 코딩을 잘해.
       setSession(name);
       updateAuthUI();
       messages = [{ role: 'system', content: SYSTEM_PROMPT }];
-      loadChatHistory();
+      currentChatId = null;
+      renderHistList();
       authError.textContent = '';
     } catch(e){
       authError.textContent = '구글 로그인 처리 실패';
@@ -313,7 +423,8 @@ CuteGirl AI야. 코딩을 잘해.
   let pendingImage = null;
 
   updateAuthUI();
-  if(isAuthed() && getSession() !== 'guest') loadChatHistory();
+  if(isAuthed() && getSession() !== 'guest') currentChatId = null;
+      renderHistList();
 
   function getTime(){
     const n = new Date();
@@ -459,14 +570,13 @@ CuteGirl AI야. 코딩을 잘해.
   }
 
   clearBtn.addEventListener('click', function(){
-    chat.innerHTML = '';
-    welcome = document.createElement('div');
-    welcome.className = 'welcome'; welcome.id = 'welcome';
-    welcome.innerHTML = '<h2>CuteGirl AI</h2><p>CuteGirl AI야.<br>코딩을 잘해.</p>';
-    chat.appendChild(welcome);
-    messages = [{ role: "system", content: SYSTEM_PROMPT }];
-    saveChatHistory();
+    startNewChat();
   });
+
+  document.getElementById('histBtn').addEventListener('click', openSidebar);
+  document.getElementById('sidebarClose').addEventListener('click', closeSidebar);
+  document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebar);
+  document.getElementById('newChatBtn').addEventListener('click', startNewChat);
 
   imgBtn.addEventListener('click', () => { if(!isAuthed()){ authScreen.classList.add('show'); return; } fileInput.click(); });
   fileInput.addEventListener('change', function(e){
