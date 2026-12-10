@@ -492,28 +492,51 @@ CuteGirl AI야. 코딩을 잘해.
   async function callAI(userText, imageData){
     let userContent;
     if(imageData){
+      // 이미지가 너무 크면 리사이즈
+      let imgUrl = imageData;
+      try {
+        if(imageData.length > 500000){
+          imgUrl = await compressImage(imageData, 800, 0.7);
+        }
+      } catch(e){}
       userContent = [
         { type: "text", text: userText || "이 사진 보고 설명해줘. 문제면 풀어줘." },
-        { type: "image_url", image_url: { url: imageData } }
+        { type: "image_url", image_url: { url: imgUrl } }
       ];
     } else userContent = userText;
 
-    messages.push({ role: "user", content: userContent });
-    if(messages.length > 12) messages = [messages[0], ...messages.slice(-10)];
+    // 히스토리에는 이미지 없이 텍스트만 저장
+    const historyContent = imageData
+      ? (userText || "[이미지]")
+      : userText;
+    messages.push({ role: "user", content: historyContent });
+    // 최근 6턴만 유지
+    if(messages.length > 8) messages = [messages[0], ...messages.slice(-6)];
 
-    const apiMessages = messages.map(function(m, i){
-      if(i === messages.length - 1) return m;
-      if(Array.isArray(m.content)){
-        const textPart = m.content.find(c => c.type === "text");
-        return { role: m.role, content: textPart ? textPart.text : "[이미지]" };
+    // API용 메시지: 과거는 텍스트만, 마지막 턴만 이미지 포함
+    const apiMessages = [];
+    for(let i=0; i<messages.length-1; i++){
+      const m = messages[i];
+      if(m.role === 'system'){ apiMessages.push(m); continue; }
+      let c = m.content;
+      if(Array.isArray(c)){
+        const t = c.find(x => x.type === 'text');
+        c = t ? t.text : '[이미지]';
       }
-      return m;
-    });
+      if(typeof c === 'string' && c.length > 2000) c = c.slice(0, 2000) + '...';
+      apiMessages.push({ role: m.role, content: c });
+    }
+    // 마지막 user 메시지
+    if(imageData){
+      apiMessages.push({ role: 'user', content: userContent });
+    } else {
+      apiMessages.push({ role: 'user', content: userText });
+    }
 
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + API_KEY },
-      body: JSON.stringify({ model: MODEL, messages: apiMessages, temperature: 0.7, max_tokens: 4000 })
+      body: JSON.stringify({ model: MODEL, messages: apiMessages, temperature: 0.7, max_tokens: 2500 })
     });
     if(!res.ok){
       const err = await res.text();
@@ -524,6 +547,24 @@ CuteGirl AI야. 코딩을 잘해.
     messages.push({ role: "assistant", content: reply });
     saveChatHistory();
     return reply;
+  }
+
+  function compressImage(dataUrl, maxW, quality){
+    return new Promise(function(resolve, reject){
+      const img = new Image();
+      img.onload = function(){
+        const scale = Math.min(1, maxW / img.width);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = dataUrl;
+    });
   }
 
   function makeFile(text, userRequest){
