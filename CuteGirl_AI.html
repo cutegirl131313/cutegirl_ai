@@ -291,34 +291,62 @@ CuteGirl AI야. 코딩을 잘해.
   });
 
   // Google Login
-  document.getElementById('googleBtn').addEventListener('click', function(){
-    if(!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.indexOf('YOUR_GOOGLE') === 0){
-      authError.textContent = 'Google Client ID를 설정해야 해. HTML 파일에서 GOOGLE_CLIENT_ID를 넣어줘.';
-      return;
+  function handleGoogleCredential(response){
+    try {
+      const payload = JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+      const email = payload.email || 'google_user';
+      const name = payload.name || email.split('@')[0];
+      const users = getUsers();
+      if(!users[email]){ users[email] = 'google:' + (payload.sub || ''); saveUsers(users); }
+      setSession(name);
+      showApp(name);
+      authError.textContent = '';
+    } catch(e){
+      authError.textContent = '구글 로그인 처리 실패';
     }
-    if(typeof google === 'undefined' || !google.accounts){
-      authError.textContent = 'Google 로그인 로딩 중... 잠시 후 다시 눌러봐.';
-      return;
-    }
+  }
+
+  function initGoogle(){
+    if(typeof google === 'undefined' || !google.accounts) return false;
     google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
-      callback: function(response){
-        try {
-          // JWT payload decode (base64)
-          const payload = JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-          const email = payload.email || payload.name || 'google_user';
-          const name = payload.name || email.split('@')[0];
-          const users = getUsers();
-          if(!users[email]){ users[email] = 'google:' + (payload.sub || ''); saveUsers(users); }
-          setSession(name);
-          showApp(name);
-          authError.textContent = '';
-        } catch(e){
-          authError.textContent = '구글 로그인 처리 실패';
-        }
-      }
+      callback: handleGoogleCredential,
+      auto_select: false,
+      cancel_on_tap_outside: true
     });
-    google.accounts.id.prompt();
+    return true;
+  }
+
+  document.getElementById('googleBtn').addEventListener('click', function(){
+    if(!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.indexOf('YOUR_GOOGLE') === 0){
+      authError.textContent = 'Google Client ID가 없어';
+      return;
+    }
+    if(!initGoogle()){
+      authError.textContent = 'Google 로딩 중... 2초 후 다시 눌러봐';
+      return;
+    }
+    // 모바일에서 prompt 대신 버튼 렌더 방식 시도
+    const parent = document.getElementById('googleBtn').parentNode;
+    let host = document.getElementById('googleBtnHost');
+    if(!host){
+      host = document.createElement('div');
+      host.id = 'googleBtnHost';
+      host.style.cssText = 'width:100%;display:flex;justify-content:center;margin-top:8px';
+      parent.insertBefore(host, document.getElementById('googleBtn').nextSibling);
+    }
+    host.innerHTML = '';
+    google.accounts.id.renderButton(host, {
+      type: 'standard',
+      theme: 'outline',
+      size: 'large',
+      width: 320,
+      text: 'continue_with',
+      shape: 'rectangular'
+    });
+    // 한 번 더 One Tap 시도
+    try { google.accounts.id.prompt(); } catch(e){}
+    authError.textContent = '아래 Google 버튼을 눌러줘';
   });
   // close modal when clicking backdrop
   authScreen.addEventListener('click', function(e){
