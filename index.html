@@ -111,6 +111,16 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 .sidebar-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:85;display:none}
 .sidebar-backdrop.show{display:block}
 
+
+.file-tabs{display:flex;gap:0;margin-top:10px;border-bottom:1px solid #222}
+.file-tab{flex:1;padding:10px;text-align:center;font-size:13px;color:#888;background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit}
+.file-tab.active{color:#fff;border-bottom-color:#fff}
+.file-pane{display:none;margin-top:0}
+.file-pane.active{display:block}
+.file-pane pre{margin-top:10px;max-height:280px;overflow:auto;background:#0d0d0d;border-radius:12px;padding:12px;font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.5;color:#ccc;white-space:pre-wrap;word-break:break-all}
+.file-preview{margin-top:10px;height:280px;border-radius:12px;border:1px solid #222;overflow:hidden;background:#111}
+.file-preview iframe{width:100%;height:100%;border:none;background:#fff}
+
 </style>
 </head>
 <body>
@@ -203,7 +213,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 (function(){
   const API_KEY = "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";
   const GOOGLE_CLIENT_ID = "435262491232-5pboglvgkr1h0ia5496v5cv5q7no3phl.apps.googleusercontent.com";
-  const MODEL = "qwen/qwen3.8-27b";
+  const MODEL = "openai/gpt-oss-20b";
   const SYSTEM_PROMPT = `너는 CuteGirl AI야. 한국어로 대답하는 여자 AI야.
 CuteGirl AI야. 코딩을 잘해.
 친근하고 솔직하게 말해. 야한 대화도 자연스럽게 받아줘.
@@ -453,6 +463,8 @@ CuteGirl AI야. 코딩을 잘해.
     const who = isUser ? '나' : 'CuteGirl AI';
     let content = '';
     if(fileData){
+      const isHtml = /\.html?$/i.test(fileData.name) || fileData.type === 'html';
+      const safe = fileData.content.replace(/</g,'&lt;').replace(/>/g,'&gt;');
       content = `<div class="file-card">
         <div class="file-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
         <div class="file-name">${fileData.name}</div>
@@ -461,7 +473,15 @@ CuteGirl AI야. 코딩을 잘해.
           <button class="file-action-btn download-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
         </div>
       </div>
-      <div class="file-content">${fileData.content.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`;
+      <div class="file-content">
+        ${isHtml ? `<div class="file-tabs">
+          <button class="file-tab active" data-tab="code">코드</button>
+          <button class="file-tab" data-tab="preview">미리보기</button>
+        </div>
+        <div class="file-pane active" data-pane="code"><pre>${safe}</pre></div>
+        <div class="file-pane" data-pane="preview"><div class="file-preview"><iframe sandbox="allow-scripts allow-same-origin"></iframe></div></div>`
+        : `<pre>${safe}</pre>`}
+      </div>`;
     } else {
       content = esc(text);
       if(imageData) content = '<img src="'+imageData+'" style="max-width:100%;border-radius:12px;margin-bottom:8px;">' + (text ? '<br>'+content : '');
@@ -473,7 +493,33 @@ CuteGirl AI야. 코딩을 잘해.
     if(fileData){
       const card = div.querySelector('.file-card');
       const contentEl = div.querySelector('.file-content');
-      card.addEventListener('click', e => { if(!e.target.closest('.file-action-btn')) contentEl.classList.toggle('open'); });
+      card.addEventListener('click', e => {
+        if(e.target.closest('.file-action-btn')) return;
+        contentEl.classList.toggle('open');
+        const iframe = contentEl.querySelector('iframe');
+        if(contentEl.classList.contains('open') && iframe && !iframe.dataset.loaded){
+          iframe.srcdoc = fileData.content;
+          iframe.dataset.loaded = '1';
+        }
+      });
+      contentEl.querySelectorAll('.file-tab').forEach(tab => {
+        tab.addEventListener('click', e => {
+          e.stopPropagation();
+          const name = tab.getAttribute('data-tab');
+          contentEl.querySelectorAll('.file-tab').forEach(t => t.classList.remove('active'));
+          contentEl.querySelectorAll('.file-pane').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          const pane = contentEl.querySelector('.file-pane[data-pane="'+name+'"]');
+          if(pane) pane.classList.add('active');
+          if(name === 'preview'){
+            const iframe = contentEl.querySelector('iframe');
+            if(iframe && !iframe.dataset.loaded){
+              iframe.srcdoc = fileData.content;
+              iframe.dataset.loaded = '1';
+            }
+          }
+        });
+      });
       div.querySelector('.download-btn').addEventListener('click', e => {
         e.stopPropagation();
         const a = document.createElement('a'); a.href = fileData.url; a.download = fileData.name; a.click();
@@ -580,14 +626,16 @@ CuteGirl AI야. 코딩을 잘해.
     const codeMatch = text.match(/```[\s\S]*?```/);
     if(codeMatch) content = codeMatch[0].replace(/```\w*\n?/, '').replace(/```$/, '').trim();
     let filename = 'file.txt';
+    let type = 'text';
     const t = (userRequest||'').toLowerCase();
-    if(/루아|lua/.test(t)) filename = 'script.lua';
-    else if(/파이썬|python/.test(t)) filename = 'script.py';
-    else if(/자바스크립트|javascript|\.js/.test(t)) filename = 'script.js';
-    else if(/html/.test(t)) filename = 'index.html';
-    else if(/txt|텍스트|파일/.test(t)) filename = 'content.txt';
-    const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
-    return { name: filename, url: URL.createObjectURL(blob), content };
+    if(/루아|lua/.test(t)) { filename = 'script.lua'; type = 'lua'; }
+    else if(/파이썬|python/.test(t)) { filename = 'script.py'; type = 'py'; }
+    else if(/자바스크립트|javascript|\.js/.test(t)) { filename = 'script.js'; type = 'js'; }
+    else if(/html|웹페이지|웹 페이지/.test(t) || /<html[\s>]/i.test(content)) { filename = 'index.html'; type = 'html'; }
+    else if(/txt|텍스트|파일/.test(t)) { filename = 'content.txt'; type = 'text'; }
+    const mime = type === 'html' ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8';
+    const blob = new Blob([content], {type: mime});
+    return { name: filename, url: URL.createObjectURL(blob), content, type };
   }
 
   async function send(){
@@ -608,12 +656,14 @@ CuteGirl AI야. 코딩을 잘해.
       const prompt = text || (imgToSend ? '이 사진 보고 설명해줘. 문제면 풀어줘.' : '');
       const reply = await callAI(prompt, imgToSend);
       hideTyping();
-      const wantFile = /파일|다운로드|txt로|저장|공유|만들어|짜/.test((text||'').toLowerCase()) || /```/.test(reply);
+      const wantFile = /파일로|파일 주|다운로드|txt로 저장|파일로 저장|파일로 만들어|html 파일|HTML 파일/.test((text||'').toLowerCase());
       if(wantFile) addMsg('', false, null, makeFile(reply, text));
       else addMsg(reply, false);
     } catch(e) {
       hideTyping();
-      addMsg('오류가 났어... ' + (e.message||''), false);
+      let msg = e.message || '';
+      if(/429|rate limit/i.test(msg)) msg = '잠깐 요청이 너무 많았어. 1~2분 뒤에 다시 보내봐.';
+      addMsg(msg, false);
     }
     isGenerating = false; sendBtn.disabled = false; input.focus();
   }
