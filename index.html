@@ -567,7 +567,7 @@ If user sends an image, describe/solve based on it. Never say you cannot see ima
       : userText;
     messages.push({ role: "user", content: historyContent });
     // 최근 6턴만 유지
-    if(messages.length > 8) messages = [messages[0], ...messages.slice(-6)];
+    if(messages.length > 5) messages = [messages[0], ...messages.slice(-3)];
 
     // API용 메시지: 과거는 텍스트만, 마지막 턴만 이미지 포함
     const apiMessages = [];
@@ -579,7 +579,7 @@ If user sends an image, describe/solve based on it. Never say you cannot see ima
         const t = c.find(x => x.type === 'text');
         c = t ? t.text : '[이미지]';
       }
-      if(typeof c === 'string' && c.length > 2000) c = c.slice(0, 2000) + '...';
+      if(typeof c === 'string' && c.length > 800) c = c.slice(0, 800) + '...';
       apiMessages.push({ role: m.role, content: c });
     }
     // 마지막 user 메시지
@@ -596,6 +596,25 @@ If user sends an image, describe/solve based on it. Never say you cannot see ima
     });
     if(!res.ok){
       const err = await res.text();
+      // request too large -> retry with minimal context
+      if(res.status === 429 && /too large/i.test(err)){
+        const minimal = [
+          { role: 'system', content: SYSTEM_PROMPT },
+          apiMessages[apiMessages.length - 1]
+        ];
+        const res3 = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + API_KEY },
+          body: JSON.stringify({ model: MODEL, messages: minimal, temperature: 0.85, max_tokens: 2000 })
+        });
+        if(res3.ok){
+          const data3 = await res3.json();
+          let reply = data3.choices[0].message.content;
+          messages = [messages[0], messages[messages.length-1], { role: 'assistant', content: reply }];
+          saveChatHistory();
+          return reply;
+        }
+      }
       throw new Error("API 오류: " + res.status + (err ? " / " + err.slice(0,120) : ""));
     }
     const data = await res.json();
