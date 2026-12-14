@@ -213,7 +213,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 (function(){
   const GEMINI_API_KEY = "AQ.Ab8RN6L7PU1tmkyUDNqklXSLB5o_JE2QpInGppQ30NcVKJVkKg";
   const GOOGLE_CLIENT_ID = "435262491232-5pboglvgkr1h0ia5496v5cv5q7no3phl.apps.googleusercontent.com";
-  const MODEL = "gemini-3.8-flash";
+  const MODEL = "gemini-flash-latest";
   const SYSTEM_PROMPT = `You are CuteGirl AI, a Korean-speaking female AI assistant.
 CuteGirl AI야. 코딩을 잘해.
 
@@ -586,16 +586,27 @@ If user sends an image, describe/solve based on it. Never say you cannot see ima
       generationConfig: { temperature: 0.85, maxOutputTokens: 2500 }
     };
 
-    let res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
-      body: JSON.stringify(body)
-    });
+    async function doReq(payload){
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+        body: JSON.stringify(payload)
+      });
+      return r;
+    }
 
+    let res = await doReq(body);
+    if(!res.ok && (res.status === 503 || res.status === 429)){
+      await new Promise(r => setTimeout(r, 2000));
+      res = await doReq(body);
+    }
     if(!res.ok){
       const err = await res.text();
       if(res.status === 429 || /quota|rate/i.test(err)){
-        throw new Error('요청이 너무 많거나 한도 초과야. 잠시 후 다시 시도해봐.');
+        throw new Error('요청 한도 초과야. 1~2분 뒤 다시 보내봐.');
+      }
+      if(res.status === 503 || /high demand|unavailable/i.test(err)){
+        throw new Error('Gemini 서버가 붐벼. 잠시 후 다시 시도해봐.');
       }
       throw new Error('API 오류: ' + res.status + ' / ' + err.slice(0, 150));
     }
