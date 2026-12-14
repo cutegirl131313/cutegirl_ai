@@ -211,7 +211,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 
 <script>
 (function(){
-  const GEMINI_API_KEY = "AQ.Ab8RN6IzXFNp5PRc-EgOdRnGyXa7OSzCUiYmJc_H4LcF5U67cQ";
+  const GEMINI_API_KEY = "AQ.Ab8RN6L7PU1tmkyUDNqklXSLB5o_JE2QpInGppQ30NcVKJVkKg";
   const GOOGLE_CLIENT_ID = "435262491232-5pboglvgkr1h0ia5496v5cv5q7no3phl.apps.googleusercontent.com";
   const MODEL = "gemini-3.8-flash";
   const SYSTEM_PROMPT = `You are CuteGirl AI, a Korean-speaking female AI assistant.
@@ -579,7 +579,7 @@ If user sends an image, describe/solve based on it. Never say you cannot see ima
     }
     contents.push({ role: 'user', parts: userParts });
 
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent?key=' + encodeURIComponent(GEMINI_API_KEY);
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent';
     const body = {
       system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
       contents: contents,
@@ -588,7 +588,7 @@ If user sends an image, describe/solve based on it. Never say you cannot see ima
 
     let res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
       body: JSON.stringify(body)
     });
 
@@ -621,7 +621,7 @@ If user sends an image, describe/solve based on it. Never say you cannot see ima
       };
       const res2 = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
         body: JSON.stringify(retryBody)
       });
       if(res2.ok){
