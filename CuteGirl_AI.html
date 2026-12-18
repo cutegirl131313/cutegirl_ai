@@ -213,7 +213,13 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 (function(){
   const API_KEY = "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";
   const GOOGLE_CLIENT_ID = "435262491232-5pboglvgkr1h0ia5496v5cv5q7no3phl.apps.googleusercontent.com";
-  const MODEL = "qwen/qwen3.8-27b";
+  const MODELS = [
+    "llama-3.1-8b-instant",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b",
+    "llama-3.3-70b-versatile"
+  ];
+  const MODEL = MODELS[0];
   const SYSTEM_PROMPT = `You are CuteGirl AI, a Korean-speaking female AI assistant.
 CuteGirl AI야. 코딩을 잘해.
 
@@ -573,30 +579,40 @@ If user sends an image, describe/solve based on it. Never say you cannot see ima
     }
     apiMessages.push({ role: 'user', content: userContent });
 
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + API_KEY
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: apiMessages,
-        temperature: 0.85,
-        max_tokens: 2500
-      })
-    });
-
-    if(!res.ok){
-      const err = await res.text();
+    let data = null, lastErr = '';
+    for(let mi = 0; mi < MODELS.length; mi++){
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + API_KEY
+        },
+        body: JSON.stringify({
+          model: MODELS[mi],
+          messages: apiMessages,
+          temperature: 0.85,
+          max_tokens: 2000
+        })
+      });
+      if(res.ok){
+        data = await res.json();
+        if(data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content){
+          break;
+        }
+        lastErr = '빈 응답';
+        data = null;
+        continue;
+      }
+      lastErr = await res.text();
       if(res.status === 401) throw new Error('Groq API 키가 잘못됐어. 새 키를 넣어줘.');
-      if(res.status === 429) throw new Error('요청 한도 초과야. 잠시 후 다시 시도해봐.');
-      throw new Error('API 오류: ' + res.status + ' / ' + err.slice(0, 150));
+      // 429/503/404 -> try next model
+      if(res.status === 429 || res.status === 503 || res.status === 404) continue;
+      throw new Error('API 오류: ' + res.status + ' / ' + lastErr.slice(0, 150));
     }
-
-    const data = await res.json();
-    let reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
-    if(!reply) throw new Error('빈 응답');
+    if(!data){
+      throw new Error('요청 한도 초과야. 잠시 후 다시 시도해봐.');
+    }
+    let reply = data.choices[0].message.content;
 
     messages.push({ role: 'assistant', content: reply });
     saveChatHistory();
