@@ -240,7 +240,9 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
   const MODELS = [
     "llama-3.3-70b-versatile",
     "llama-3.1-8b-instant",
-    "gemma2-9b-it"
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b"
   ];
   const SYSTEM_PROMPT = `You are CuteGirl AI, a Korean-speaking female AI assistant.
 CuteGirl AI야. 코딩을 잘해.
@@ -653,7 +655,7 @@ If user sends an image, describe what you can from the description.`;
         openKeyModal('키가 잘못됐어. 새 키를 넣어줘.');
         throw new Error('Groq API 키가 잘못됐어. 새 키를 넣어줘.');
       }
-      if(res.status === 429 || res.status === 404 || res.status === 503) continue;
+      if(res.status === 400 || res.status === 429 || res.status === 404 || res.status === 503) continue;
       throw new Error('API 오류: ' + res.status + ' / ' + lastErr.slice(0, 120));
     }
     if(!data){
