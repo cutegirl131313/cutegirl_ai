@@ -84,7 +84,17 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 .file-content{display:none;margin-top:10px;background:#0d0d0d;border-radius:12px;padding:12px;max-height:280px;overflow-y:auto;font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.5;color:#ccc;white-space:pre-wrap;word-break:break-all}
 .file-content.open{display:block}
 
-.typing{align-self:flex-start;padding:14px 18px;background:#111;border-radius:18px;border-bottom-left-radius:4px;border:1px solid #1a1a1a;color:#666;font-size:14px}
+.typing{align-self:flex-start;padding:12px 14px;background:#0c0c0c;border-radius:16px;border-bottom-left-radius:4px;border:1px solid #1c1c1c;color:#888;font-size:13px;max-width:92%;min-width:200px}
+.typing .ty-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.typing .ty-title{color:#ccc;font-weight:600;font-size:13px}
+.typing .ty-sec{color:#a78bfa;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600}
+.typing .ty-steps{display:flex;flex-direction:column;gap:4px}
+.typing .ty-step{display:flex;align-items:flex-start;gap:8px;line-height:1.35;color:#555}
+.typing .ty-step.on{color:#aaa}
+.typing .ty-step.done{color:#666}
+.typing .ty-dot{width:6px;height:6px;border-radius:50%;background:#333;margin-top:5px;flex-shrink:0}
+.typing .ty-step.on .ty-dot{background:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,0.2)}
+.typing .ty-step.done .ty-dot{background:#4ade80}
 .bottom{flex-shrink:0;background:#000;border-top:1px solid #1c1c1c;padding:12px 14px 18px}
 .features{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
 .features::-webkit-scrollbar{display:none}
@@ -218,7 +228,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
   <div class="bottom">
     <div class="features">
       <button class="feat-btn" data-msg="자기소개 해봐">자기소개</button>
-      <button class="feat-btn" data-msg="루아로 가까운 플레이어를 찾는 타겟팅 스크립트 길게 짜줘">타겟팅</button>
+      <button class="feat-btn" data-msg="파이썬으로 간단한 예시 코드 짜줘">코딩</button>
       <button class="feat-btn" data-msg="야한 이야기 하자">야한모드</button>
     </div>
     <div class="preview" id="preview">
@@ -598,12 +608,66 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
     }
   }
 
+  let thinkingTimer = null;
+  let thinkingStart = 0;
+  const THINK_STEPS = [
+    '요청 내용 분석',
+    '대화 맥락 정리',
+    '모델에 요청 전송',
+    '응답 생성 대기',
+    '답변 다듬는 중'
+  ];
   function showTyping(){
+    hideTyping();
+    thinkingStart = Date.now();
     const div = document.createElement('div');
-    div.className = 'typing'; div.id = 'typing'; div.textContent = '생각 중...';
-    chat.appendChild(div); chat.scrollTop = chat.scrollHeight;
+    div.className = 'typing'; div.id = 'typing';
+    div.innerHTML = '<div class="ty-head"><span class="ty-title">생각 중</span><span class="ty-sec" id="tySec">0.0s</span></div><div class="ty-steps" id="tySteps"></div>';
+    chat.appendChild(div);
+    const stepsEl = div.querySelector('#tySteps');
+    THINK_STEPS.forEach((s, i) => {
+      const row = document.createElement('div');
+      row.className = 'ty-step' + (i === 0 ? ' on' : '');
+      row.innerHTML = '<span class="ty-dot"></span><span>' + s + '</span>';
+      stepsEl.appendChild(row);
+    });
+    chat.scrollTop = chat.scrollHeight;
+    let stepIdx = 0;
+    thinkingTimer = setInterval(function(){
+      const sec = ((Date.now() - thinkingStart) / 1000).toFixed(1);
+      const secEl = document.getElementById('tySec');
+      if(secEl) secEl.textContent = sec + 's';
+      // advance step every ~1.2s
+      const next = Math.min(THINK_STEPS.length - 1, Math.floor((Date.now() - thinkingStart) / 1200));
+      if(next !== stepIdx){
+        stepIdx = next;
+        const rows = stepsEl.querySelectorAll('.ty-step');
+        rows.forEach(function(r, i){
+          r.classList.remove('on', 'done');
+          if(i < stepIdx) r.classList.add('done');
+          else if(i === stepIdx) r.classList.add('on');
+        });
+      }
+    }, 100);
   }
-  function hideTyping(){ const t = document.getElementById('typing'); if(t) t.remove(); }
+  function setThinkingNote(text){
+    const stepsEl = document.getElementById('tySteps');
+    if(!stepsEl) return;
+    let note = stepsEl.querySelector('.ty-note');
+    if(!note){
+      note = document.createElement('div');
+      note.className = 'ty-step on ty-note';
+      note.innerHTML = '<span class="ty-dot"></span><span></span>';
+      stepsEl.appendChild(note);
+    }
+    note.querySelector('span:last-child').textContent = text;
+    chat.scrollTop = chat.scrollHeight;
+  }
+  function hideTyping(){
+    if(thinkingTimer){ clearInterval(thinkingTimer); thinkingTimer = null; }
+    const t = document.getElementById('typing');
+    if(t) t.remove();
+  }
 
   async function callAI(userText, imageData){
     const API_KEY = getApiKey();
@@ -630,6 +694,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
 
     let data = null, lastErr = '';
     for(let mi = 0; mi < MODELS.length; mi++){
+      setThinkingNote('모델 호출 ' + (mi + 1) + '/' + MODELS.length + ' · ' + MODELS[mi].split('/').pop());
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -699,17 +764,29 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
   }
 
   function makeFile(text, userRequest){
-    let content = text;
-    const codeMatch = text.match(/```[\s\S]*?```/);
-    if(codeMatch) content = codeMatch[0].replace(/```\w*\n?/, '').replace(/```$/, '').trim();
-    let filename = 'file.txt';
+    let content = (text || '').trim();
+    const codeBlocks = text.match(/```[\s\S]*?```/g);
+    if(codeBlocks && codeBlocks.length){
+      content = codeBlocks.map(function(b){
+        return b.replace(/^```\w*\n?/, '').replace(/```$/, '').trim();
+      }).join('\n\n');
+    }
+    if(!content) content = text || '';
+    let filename = 'content.txt';
     let type = 'text';
     const t = (userRequest||'').toLowerCase();
-    if(/루아|lua/.test(t)) { filename = 'script.lua'; type = 'lua'; }
-    else if(/파이썬|python/.test(t)) { filename = 'script.py'; type = 'py'; }
+    if(/루아|\.lua|lua/.test(t)) { filename = 'script.lua'; type = 'lua'; }
+    else if(/파이썬|python|\.py/.test(t)) { filename = 'script.py'; type = 'py'; }
     else if(/자바스크립트|javascript|\.js/.test(t)) { filename = 'script.js'; type = 'js'; }
-    else if(/html|웹페이지|웹 페이지/.test(t) || /<html[\s>]/i.test(content)) { filename = 'index.html'; type = 'html'; }
-    else if(/txt|텍스트|파일/.test(t)) { filename = 'content.txt'; type = 'text'; }
+    else if(/html|웹페이지|웹\s*페이지|\.html/.test(t) || /<html[\s>]/i.test(content)) { filename = 'index.html'; type = 'html'; }
+    else if(/css|\.css/.test(t)) { filename = 'style.css'; type = 'css'; }
+    else if(/txt|텍스트/.test(t)) { filename = 'content.txt'; type = 'text'; }
+    // try to pick a nicer name from first line comment / title
+    const firstLine = (content.split('\n')[0] || '').replace(/^[-#\s]+/, '').trim();
+    if(firstLine && firstLine.length > 3 && firstLine.length < 40 && !/\s{2,}/.test(firstLine)){
+      const safe = firstLine.replace(/[^\w가-힣\-]+/g, '_').slice(0, 30);
+      if(safe) filename = safe + (type === 'html' ? '.html' : type === 'lua' ? '.lua' : type === 'py' ? '.py' : type === 'js' ? '.js' : type === 'css' ? '.css' : '.txt');
+    }
     const mime = type === 'html' ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8';
     const blob = new Blob([content], {type: mime});
     return { name: filename, url: URL.createObjectURL(blob), content, type };
@@ -734,8 +811,10 @@ html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'In
       const reply = await callAI(prompt, imgToSend);
       hideTyping();
       const t0 = (text||'').toLowerCase();
-      const denyFile = /파일\s*로\s*안|파일\s*주지\s*마|파일\s*말고|텍스트로\s*만|코드만|파일\s*필요\s*없/.test(t0);
-      const wantFile = !denyFile && /파일로\s*줘|파일로\s*만들|파일\s*만들어|다운로드\s*해|txt로\s*저장|파일로\s*저장|html\s*파일/.test(t0);
+      const denyFile = /파일\s*로\s*안|파일\s*주지\s*마|파일\s*말고|텍스트로\s*만|코드만\s*줘|파일\s*필요\s*없|채팅으로\s*만/.test(t0);
+      const wantFile = !denyFile && (
+        /파일로\s*(줘|만들|저장)|파일\s*(만들어|형식|형태로)|다운로드|txt로|html\s*파일|\.txt|\.html|\.lua|\.py|\.js|텍스트\s*파일|파일\s*로\s*주|파일형식|파일\s*형식으로/.test(t0)
+      );
       if(wantFile) addMsg('', false, null, makeFile(reply, text));
       else addMsg(reply, false);
     } catch(e) {
